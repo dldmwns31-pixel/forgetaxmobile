@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>대장간 계약</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="대장간 계약">
+<meta name="theme-color" content="#1b1a22">
+<meta name="claude:search" content="모바일에서 즐기는 대장간 강화 생존 게임. 하루에 검 세 자루를 대성공, 성공, 유지, 손상, 파괴 확률로 강화해 원화 가치의 공물을 매일 바치고, 못 바치면 목숨이 줄어듭니다. 24일 동안 3일마다 상인이 찾아오고 달력으로 방문일을 확인할 수 있는 어두운 대장간 분위기의 도박형 강화 게임입니다. 최대 +299강까지 검을 키워 마지막 날 드래곤과 싸우면 진엔딩입니다.">
+<style>
+:root{--bg:#1b1a22;--panel:#26242f;--ink:#f1e9dd;--dim:#9a93a3;--ember:#ff8a3d;--hot:#ffd9a0;--bad:#e0524a;--good:#7fc98a;--anvil:#3a3746;--gold:#f5c542}
+@media (prefers-color-scheme:light){:root{--bg:#2a2833;--panel:#34313f}}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Gowun Dodum","Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;display:flex;justify-content:center;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+main{width:100%;max-width:440px;padding:14px 18px 24px;display:flex;flex-direction:column;gap:12px}
+.contract{background:var(--panel);border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}
+.contract b{font-size:19px;color:var(--hot)}
+#dn{font-size:13px;color:var(--dim)}
+.hearts{color:var(--bad);font-size:19px;letter-spacing:2px}
+.bar{height:8px;background:var(--anvil);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ember);transition:width .3s}
+.sub{display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}
+.sub b{color:var(--ink)}
+.stage{position:relative;height:150px;display:flex;align-items:flex-end;justify-content:center}
+.anvil{position:absolute;bottom:0;width:230px;height:46px;background:var(--anvil);border-radius:6px 6px 14px 14px}
+.anvil:before{content:"";position:absolute;top:-16px;left:-26px;width:282px;height:20px;background:#4a4659;border-radius:10px 40px 10px 10px}
+.blade{position:relative;bottom:46px;width:190px;height:22px;background:linear-gradient(90deg,var(--c1,#ff8a3d),var(--c2,#ffd9a0));border-radius:2px 18px 18px 2px;transition:.15s}
+.blade:before{content:"";position:absolute;left:-34px;top:-4px;width:36px;height:30px;background:#5a3a22;border-radius:4px}
+.blade.hit{animation:hit .18s}
+.blade.broke{opacity:.25;transform:rotate(-8deg) translateY(10px)}
+@keyframes hit{50%{transform:translateY(5px) scaleX(.97)}}
+@media (prefers-reduced-motion:reduce){.blade.hit{animation:none}}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.stats div{background:var(--panel);border-radius:10px;padding:8px}
+.stats small{display:block;color:var(--dim);font-size:13px}
+.stats b{font-size:22px}
+.odds{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.odds div{background:var(--panel);border-radius:8px;padding:8px 2px;font-size:13px;border:2px solid transparent;transition:border-color .2s}
+.odds b{display:block;font-size:16px;margin-top:2px}
+.odds div.on{border-color:var(--hot)}
+#o0 b{color:var(--gold)}#o1 b{color:var(--good)}#o2 b{color:var(--dim)}#o3 b{color:var(--ember)}#o4 b{color:var(--bad)}
+.btns{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:10px;padding:16px 8px;color:#1b1a22;background:var(--ember);cursor:pointer;touch-action:manipulation}
+button.alt{background:var(--hot)}
+button:disabled{opacity:.4}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#log{min-height:44px;text-align:center;color:var(--dim);font-size:15px;line-height:1.5}
+.meter{text-align:center;color:var(--dim);font-size:16px;font-weight:600}
+.items{display:flex;gap:8px;margin:10px 0 4px}
+.items button{flex:1;min-height:58px;padding:8px 4px;font-size:14px;line-height:1.35;white-space:pre-line;background:#0004;color:var(--dim);border:2px dashed var(--anvil);border-radius:10px}
+.items button.on{color:inherit;border-style:solid;border-color:var(--gold)}
+.owned{font-size:13px;color:var(--dim);line-height:1.5;margin-bottom:6px;white-space:pre-line}
+.reels{display:flex;gap:8px;margin:10px 0}
+.reel{flex:1;min-height:76px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 4px;text-align:center;font-size:14px;line-height:1.3;background:#0005;border:2px solid #8a8a8a;border-radius:10px}
+.reel small{color:var(--dim);font-size:12px}
+.reel.r1{border-color:#4a90e2}
+.reel.r2{border-color:var(--gold);box-shadow:0 0 10px var(--gold)}
+.reel.spin{opacity:.65;filter:blur(.6px)}
+.pips{display:flex;gap:4px;margin:6px 0 10px}
+.pips i{flex:1;height:14px;border-radius:3px;background:var(--anvil);border:1px solid #0006;transition:background .15s,box-shadow .15s}
+.pips i.on{background:linear-gradient(var(--gold),var(--hot));box-shadow:0 0 6px var(--hot)}
+.pips.full i{animation:pp .7s infinite alternate}
+.pips.use i{animation:pp .25s infinite alternate}
+@keyframes pp{to{box-shadow:0 0 16px var(--gold);filter:brightness(1.35)}}
+.meter.on{color:var(--gold);font-weight:700}
+.fb{height:6px;margin-top:-8px;background:var(--anvil);border-radius:3px;overflow:hidden;visibility:hidden}
+.fb.on{visibility:visible}
+.fb i{display:block;height:100%;width:100%;background:var(--gold)}
+body.frenzy .blade{box-shadow:0 0 24px 6px rgba(245,197,66,.55)}
+body.frenzy #o4{opacity:.35}
+.end{position:fixed;inset:0;background:rgba(10,9,14,.88);display:none;align-items:center;justify-content:center;padding:24px;text-align:center}
+.end.show{display:flex}
+.end>div{background:var(--panel);border-radius:14px;padding:26px 20px;width:100%;max-width:340px}
+.end h2{margin:0 0 8px;font-size:24px}
+.end p{line-height:1.6;margin:0}
+#endB{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+#endB button{width:100%;padding:14px 8px;font-size:16px}
+.ghost{background:transparent;color:var(--gold);border:2px solid var(--gold);font-size:16px;padding:12px}
+#endB button{white-space:pre-line;line-height:1.35}
+.btns{grid-template-columns:2fr 1fr 1fr}
+.store{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.store button{background:var(--panel);color:var(--dim);font-size:15px;padding:10px 4px;border:2px dashed var(--anvil)}
+.store button.full{border:2px solid var(--hot);color:var(--hot)}
+.row2{display:flex;gap:10px}
+.row2 button{flex:1}
+button.go{background:var(--gold)}
+.blade.gone{visibility:hidden}
+.end p{white-space:pre-line}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:14px}
+.picks button{background:var(--anvil);color:var(--ink);font-size:15px;padding:10px 4px;border:2px solid transparent;white-space:pre-line;line-height:1.35}
+.picks button.on{background:var(--gold);color:#1b1a22;border-color:var(--hot)}
+.end>div{max-height:calc(100vh - 48px);overflow-y:auto}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px;font-size:14px}
+.cal span{padding:8px 0;border-radius:6px;border:2px solid transparent}
+.cal .wd{color:var(--dim);font-size:12px;padding:2px 0}
+.cal .past{opacity:.4}
+.cal .mer{background:var(--gold);color:#1b1a22;font-weight:700}
+.cal .today{border-color:var(--hot)}
+.cal .mer.today{border-color:#fff}
+.row2 button{font-size:15px}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+</head>
+<body>
+<main>
+<div class="contract"><span><b id="date"></b> <span id="dn"></span></span><span class="hearts" id="hearts"></span></div>
+<div class="sub"><span id="nextm"></span></div>
+<div class="contract"><span>오늘 공물 <b id="total"></b> / <b id="target"></b></span></div>
+<div class="bar"><i id="fill"></i></div>
+<div class="sub"><span>남은 검 <b id="sw">3</b></span><span>지갑 <b id="wal"></b></span></div>
+<div class="sub"><span id="inv"></span></div>
+<div class="stage"><div class="anvil"></div><div class="blade" id="blade"></div></div>
+<div class="stats"><div><small>강화 단계</small><b id="lv">+0강</b><small id="fm"></small></div><div><small>검의 가치 · 전투력</small><b id="val"></b></div></div>
+<div class="store" id="store"></div>
+<div class="owned" id="floorlbl"></div><div class="store" id="floor"></div>
+<div class="meter" id="meter">타격 0 / 10</div>
+<div id="pips" class="pips"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="fb" id="fb"><i id="ffill"></i></div>
+<div class="odds">
+<div id="o0">대성공<b></b></div><div id="o1">성공<b></b></div><div id="o2">유지<b></b></div><div id="o3">손상<b></b></div><div id="o4">파괴<b></b></div>
+</div>
+<div class="meter" id="tixl" style="font-size:13px;font-weight:400"></div>
+<div id="log">검을 내리쳐 강화하세요.</div>
+<div class="items" id="items"><button></button><button></button><button></button></div>
+<div class="btns"><button id="strike">내리치기</button><button id="offer" class="alt">바치기</button><button id="keep" class="alt">보관</button></div>
+<div class="row2"><button id="dropbtn" class="ghost">바닥에 놓기</button><button id="nextbtn" class="ghost">다음 날로</button></div>
+<button id="dragbtn" class="ghost" style="display:none">드래곤 도전</button>
+<div class="row2"><button id="dust" class="ghost" style="display:none">별가루 사용</button><button id="shopbtn" class="ghost">상인 보기</button><button id="calbtn" class="ghost">달력</button></div>
+<div class="row2"><button id="relbtn" class="ghost">유물 룰렛</button><button id="shelfbtn" class="ghost">내 유물</button><button id="restartbtn" class="ghost">다시 시작</button></div>
+<div class="row2"><button id="heatbtn" class="ghost">검 달구기</button><button id="clkbtn" class="ghost" style="display:none">후회의 태엽</button><button id="achbtn" class="ghost">업적</button></div>
+<div class="row2"><button id="tixbtn" class="ghost">보유 표 보기</button><button id="annexbtn" class="ghost" style="display:none">별관</button><button id="soulbtn" class="ghost" style="display:none">영혼의 종</button><button id="orbbtn" class="ghost" style="display:none">수정구</button></div>
+<div id="owned" class="owned"></div>
+</main>
+<div class="end" id="end"><div><h2 id="endT"></h2><p id="endP"></p><div id="endX"></div><div id="endB"></div></div></div>
+<script>
+(function(){
+(function(){try{var c=document.createElement("canvas");c.width=c.height=180;var x=c.getContext("2d");x.fillStyle="#1b1a22";x.fillRect(0,0,180,180);x.fillStyle="#3a3746";x.fillRect(30,120,120,22);x.fillStyle="#ff8a3d";x.fillRect(40,92,100,16);x.fillStyle="#5a3a22";x.fillRect(24,88,20,24);var l=document.createElement("link");l.rel="apple-touch-icon";l.href=c.toDataURL("image/png");document.head.appendChild(l);}catch(e){}})();
+var LIVES=3,YEAR=24,MAXLV=299,DRAGON_LV=30;
+var FORMS=[{lv:30,n:"최종 형태의 검",a:"최종 일격",k:2,d:"한계를 넘은 일격"}];
+var s={},ft,fi;
+var $=function(i){return document.getElementById(i)};
+var CD=(function(){try{return JSON.parse(localStorage.getItem("forgeCdx")||"{}");}catch(e){return {};}})();CD.f=CD.f||{};CD.r=CD.r||{};
+function allForms(){var a=SH.slice();LN.forEach(function(x){a=a.concat(x);});F6.forEach(function(x){a=a.concat(x);});ML.forEach(function(x){a=a.concat(x);});return a;}
+function cdxAdd(kind,k){if(CD[kind][k])return;CD[kind][k]=1;try{localStorage.setItem("forgeCdx",JSON.stringify(CD));}catch(e){}if(allForms().every(function(n){return CD.f[n];}))ach("FORGE_ALL_SWORDS");if(RL.every(function(x){return CD.r[x.k];}))ach("FORGE_ALL_RELICS");}
+function fmt(n){n=Math.round(n);if(n>=1e16)return n.toExponential(3).replace("e+","E+");if(n<1e8)return n.toLocaleString("ko-KR");var j=Math.floor(n/1e12),e=Math.floor((n%1e12)/1e8),m=Math.floor((n%1e8)/1e4),a=[];if(j)a.push(j.toLocaleString("ko-KR")+"조");if(e)a.push(e.toLocaleString("ko-KR")+"억");if(!j&&m)a.push(m.toLocaleString("ko-KR")+"만");return a.join(" ");}
+function won(n){return fmt(n)+"원";}
+function form(l){for(var i=0;i<FORMS.length;i++)if(l>=FORMS[i].lv)return FORMS[i];return null;}
+function nextForm(l){var r=null;for(var i=0;i<FORMS.length;i++)if(FORMS[i].lv>l)r=FORMS[i];return r;}
+function dragonHP(){var h=Math.floor(3.2*value(DRAGON_LV,1))-1;if(s.endless)h=Math.floor(h*quota(s.day)/4000000);return h;}
+function value(l,raw,x){var m=1,v=(!raw&&has("pouch")?470:320)*Math.pow(1.5,l);if(!raw){if(x&&x.k2)v*=2;if(x)v+=x.f;if(has("signet"))m*=1.25;if(has("dsig")&&l>=12)m*=1.5;if(x)m*=x.m;}return Math.round(v*m);}
+function quota(d){var Q=[0,1800,2100,2600,3350,4350,5700,8700,13200,21000,32000,49000,75000,115000,175000,265000,400000,580000,800000,1100000,1450000,1900000,2450000,3150000,4000000];return d<=24?Q[Math.max(1,d)]:Math.round(4000000*Math.pow(1.3,d-24));}
+function need(){var b=Math.max(10,quota(s.day)-(s.dc||0));if(has("lifec"))b=Math.max(10,Math.round(b*0.7));return s.cut?Math.round(b*0.8/10)*10:b;}
+function stored(){return s.stor.filter(function(v){return v!==null;});}
+var SH=["Worn Sword","Refined Sword","Decent Iron Sword"],LN=[["Thick Iron Sword","Portable Iron Door"],["Angry Hunk of Metal","Biting Blade"],["Shard of Magic","Awakening Blade"]],
+F6=[["Something's Off with This Greatsword","Double-Plated Greatsword","A Gate Torn from Its Hinges","Fortress with a Handle","Mountain-Crushing Citadel","Continent-Cleaving Iron Citadel"],
+["Lightbound Silver Sword","Blessed Blade","Dawnblade","Blade of the Worthy King","Sword of the Promised Dawn","Excalibur"],
+["Is This a Saw or a Sword?","Plate-Chewing Sawblade","Interlocking Steel Sawblade","Steel-Grinding Shredder","Mountain-Cutting Saw","Unstoppable Gears of Ruin"],
+["Dragon King's Fang","Young Dragon's Jaw","Young Dragon's Maw","Wyvern-Catching Hook","Dragon King's Guillotine","Gram, Dragonslayer: Fafnir's Curse"],
+["Runescribed Blade","Awakening Runeblade","Overcharged Blade","Archmage's Arcane Engine","Reality-Cracking Blade","Akasha, Blade of Genesis"],
+["Broken but Still Together","Blade That Hates Being Alone","Blade That Commands Blades","Shameless Blade","Lord of a Thousand Swords","Sovereign of Blades"]],
+ML=[["Fallen Branch","Surprisingly Sturdy Branch","Club That Refuses to Break","Late-Blooming Club","A Seed Begins to Stir","This Used to Be a Branch","A Forest in a Bud","Thousand-Year-Old Tree","Tree of the Wellspring","Tree That Holds the World","Yggdrasil, the World Tree"],
+["Kelp-Wrapped Blade Shard","Cuttlebone Knife","Crab-Shell Sawblade","Frozen Tuna","Fish Skewer","Grilled Fish Skewer","Pufferfish Mace","Coral Altar Blade","Whale Jawblade","Kraken Tentacle","Leviathan's Fang"],
+["Rusty Coffin Nail","Shroud-Wrapped Grave Knife","Gravedigger's Shovel","Broken Tombstone Greatsword","Coffin-Lid Greatsword","Bell That Wakes the Dead","Torch of Wandering Souls","Gravekeeper's Scythe","Uprooted Grave","Graveyard of the Dead","Key to the Underworld"]],
+ABIL=["대지 강타","빛줄기 난사","연속 톱질","용살 일격","충전 폭발","검군 소환","300 보호막","해일","해골 군단 소환"],
+KA=[2,2,2.4,3,2,2.2,2,2.2,2],HITS=[1,1,3,1,1,4,1,2,1];
+function fnm(fa,g){var i=Math.min(10,Math.floor(g/3));if(fa>=6)return ML[fa-6][i];if(i<3)return SH[i];if(g<15)return LN[fa>>1][i-3];return F6[fa][Math.min(5,i-5)];}
+function fname(){return fnm(s.cx.fa,Math.max(s.peak||0,s.lv));}
+function ownsLv(fa){var m=-1;if(!s.dead&&s.cx&&s.cx.fa===fa)m=Math.max(s.peak||0,s.lv);s.sx.forEach(function(x,i){if(s.stor[i]!==null&&x&&x.fa===fa)m=Math.max(m,s.stor[i]);});s.flr.forEach(function(f){if(f.x&&f.x.fa===fa)m=Math.max(m,f.l);});return m;}
+function mx(){return 8+(s.cs9||0);}
+function inherit(){var L=s.lv,d=has("dawnr"),p=d?.7:(has("dawn")?.4:(has("bholy")?.3:0));if(p){s.inh=Math.floor(p*L);s.inc=d?7:(has("dawn")?4:3);s.ib=d?Math.min(.5,.015*L):0;}}
+function fuse(){if(has("dawn")&&has("bholy")){s.rel.splice(s.rel.indexOf("dawn"),1);s.rel.splice(s.rel.indexOf("bholy"),1);s.rel.push("dawnr");cdxAdd("r","dawnr");return true;}return false;}
+function nxCx(){var o={m:1,f:0};if(s.sp&&s.sp.length){o.fa=s.sp.shift();o.k2=1;}else{if(!s.ln||!s.ln.length)s.ln=[0,1,2].sort(function(){return Math.random()-.5;});o.fa=s.ln.shift()*2+(Math.random()<.5?0:1);}return o;}
+function maxL(){return LIVES+(s.mlx||0);}
+function fishTrib(x,l){if(x&&x.fa===7&&l>=12&&!s.fbn){s.fbn=1;s.mlx=(s.mlx||0)+1;s.lives++;setTimeout(function(){$("log").textContent+=" 물고기검 공물 보너스! 경고 한도와 남은 경고가 1씩 늘었습니다.";draw();},0);}}
+function isMer(d){return d>=3&&d%3===0;}
+function last(){return s.day>=YEAR&&!s.endless;}
+function merText(){if(last())return "마지막 날입니다. 공물을 채우고 가장 강한 검으로 드래곤에 도전하세요";if(isMer(s.day))return "오늘 상인이 와 있습니다";if(s.endless)return "다음 상인: "+(3-s.day%3)+"일 뒤 ("+dateStr(s.day+3-s.day%3)+")";var n=s.day;while(n<=YEAR&&!isMer(n))n++;return n<=YEAR?"다음 상인: "+(n-s.day)+"일 뒤 ("+dateStr(n)+")":"올해는 더 이상 상인이 오지 않습니다";}
+function dayDate(d){var b=s.start;return new Date(b.getFullYear(),b.getMonth(),b.getDate()+d-1);}
+function dateStr(d){var x=dayDate(d);return (x.getMonth()+1)+"월 "+x.getDate()+"일("+"일월화수목금토".charAt(x.getDay())+")";}
+function pdOf(y,m,d){var b=s.start;return Math.round((Date.UTC(y,m,d)-Date.UTC(b.getFullYear(),b.getMonth(),b.getDate()))/864e5)+1;}
+var BP=[[0,0],[1,1.8],[2,5.9],[3,12.9],[4,24.8],[5,29.7],[6,34.7],[7,38.3],[8,41.8],[9,44.3],[10,46.7],[12,50.5],[15,54.5],[18,59.4],[21,63.9],[24,66.6],[27,69.3],[30,72],[40,73.8],[50,75.5],[75,79],[100,82],[150,86.7],[200,90],[250,90.8],[299,91.5]];
+function breakPct(l){for(var i=1;i<BP.length;i++){if(l<=BP[i][0]){var a=BP[i-1],b=BP[i];return a[1]+(b[1]-a[1])*(l-a[0])/(b[0]-a[0]);}}return BP[BP.length-1][1];}
+var RL=[
+{k:"nail",n:"휜 못",d:"성공 표 +4",c:1,r:0,f:2,t:[0,0,0,4,0]},
+{k:"gold",n:"황금 못",d:"대성공 표 +2",c:1,r:0,f:2,t:[0,0,0,0,2]},
+{k:"comb",n:"쇠빗",d:"파괴 표 −1",c:1,r:0,f:2,t:[-1,0,0,0,0]},
+{k:"knot",n:"검은 매듭",d:"파괴 확률 15% 감소",c:1,r:0,f:2},
+{k:"whet",n:"닳은 숫돌",d:"유지 표 2장을 성공 표로",c:1,r:0,f:2,t:[0,0,-2,2,0]},
+{k:"thorn",n:"가시 추",d:"유지 표 2장을 손상 표로",c:1,r:0,f:2,t:[0,2,-2,0,0]},
+{k:"mallet",n:"무딘 망치",d:"손상 표 1장을 성공 표로",c:1,r:0,f:2,t:[0,-1,0,1,0]},
+{k:"stone",n:"봉인석",d:"유지 표 +2. 유지가 연속 2번이면 +1강",c:1,r:0,f:2,t:[0,0,2,0,0]},
+{k:"signet",n:"쇠 인장",d:"검의 가치 +25%",c:1,r:0,f:2},
+{k:"pouch",n:"숯 주머니",d:"검 기본 가치 +150",c:1,r:0,f:2},
+{k:"hg",n:"사슬 모래시계",d:"신들림 밖의 유지마다 충전 +1",c:1,r:0,f:2},
+{k:"watch",n:"금 간 손목시계",d:"신들림 밖의 손상마다 충전 +1",c:1,r:0,f:2},
+{k:"brand",n:"첫 낙인",d:"검의 첫 타격이 성공/대성공이면 +3강",c:2,r:0,f:2},
+{k:"wind",n:"작은 바람 종",d:"유지마다 다음 성공/대성공에 +1강 (최대 +3)",c:1,r:0,f:2},
+{k:"scab",n:"철사 감은 칼집",d:"하루의 첫 파괴를 손상으로 바꿉니다",c:2,r:1,f:2},
+{k:"echo",n:"메아리 망치",d:"성공/대성공 시 30% 확률로 +1강",c:2,r:1,f:2},
+{k:"scorch",n:"그을린 부적",d:"신들림 밖의 성공마다 이 검의 파괴 확률 4% 감소 (최대 20%)",c:1,r:1,f:2},
+{k:"chal",n:"장의사의 잔",d:"검이 파괴되면 최고 가치의 30%를 공물로 (신들림 중 40%)",c:1,r:1,f:2},
+{k:"supply",n:"보급 허가증",d:"매일 검 1자루 추가",c:4,r:1,f:2},
+{k:"splice",n:"금 간 이음쇠",d:"손상마다 이 검의 파괴 확률 15% 감소 (최대 60%)",c:2,r:1,f:2},
+{k:"pat",n:"인내의 추",d:"손상 표 −2, 유지 표 +4",c:2,r:1,f:2,t:[0,-2,4,0,0]},
+{k:"paper",n:"무거운 문진",d:"유지 다음 타격의 파괴 확률 35% 감소",c:2,r:1,f:2},
+{k:"lock",n:"불씨 로켓",d:"검의 첫 타격마다 신들림 충전 +2",c:2,r:1,f:2},
+{k:"scales",n:"맞물린 추",d:"손상 뒤 성공/대성공이면 +2강",c:2,r:1,f:2},
+{k:"oath",n:"꺾이지 않는 맹세",d:"손상 시 70% 확률로 +1강",c:2,r:1,f:2},
+{k:"tongs",n:"용비늘 집게",d:"+6강 이상에서 파괴 확률 25% 감소",c:2,r:1,f:8},
+{k:"hoop",n:"쇠테",d:"파괴 표 −2",c:2,r:1,f:8,t:[-2,0,0,0,0]},
+{k:"spike",n:"왕의 못",d:"성공 표 +6",c:2,r:1,f:8,t:[0,0,0,6,0]},
+{k:"crown",n:"세 번 벼린 왕관",d:"대성공 뒤 파괴 확률 35% 감소 (연속 2회 45%, 3회 이상 55%)",c:2,r:1,f:8},
+{k:"hbell",n:"머리 없는 종",d:"신들림이 끝나면 +2강",c:2,r:1,f:8},
+{k:"glass",n:"유리 모래시계",d:"신들림 중 대성공 시 +3강",c:2,r:1,f:8},
+{k:"die",n:"신탁의 주사위",d:"대성공 표 +4",c:3,r:2,f:8,t:[0,0,0,0,4]},
+{k:"slp",n:"잠든 불씨",d:"유지 시 70% 확률로 +1강",c:3,r:2,f:8},
+{k:"dsig",n:"용의 인장",d:"+12강 이상에서 검의 가치 +50%",c:3,r:2,f:8},
+{k:"cog",n:"청동 톱니",d:"성공 2번마다 이 검의 성공 표 +1",c:3,r:2,f:8},
+{k:"spine",n:"거인의 척추",d:"손상 3번마다 다음 파괴를 손상으로 바꿉니다 (보호 1회 보관)",c:4,r:2,f:16},
+{k:"ledg",n:"장의사의 장부",d:"+7강 이상 검이 파괴되면 다음 날 검 +1 (하루 최대 3)",c:4,r:2,f:16,u:"FORGE20_FUNERARY"},
+{k:"apron",n:"기운 앞치마",d:"손상마다 검 가치 +300원",c:1,r:0,f:2},
+{k:"idol",n:"묶인 우상",d:"검이 처음 +4, +8, +12…에 닿을 때마다 가치 +15%",c:1,r:0,f:2},
+{k:"dknot",n:"이중 매듭",d:"성공/대성공이 연속 2번이면 검 가치 +15%",c:1,r:0,f:2},
+{k:"wax",n:"밀랍 인형",d:"같은 결과가 연속 2번이면 검 가치 +300원",c:1,r:0,f:2},
+{k:"tooth",n:"굶주린 어금니",d:"+4강 이상 검이 파괴되면 다음 새 검에 성공 표 +6 (그 검이 있는 동안)",c:1,r:0,f:2},
+{k:"stamp",n:"검수 도장",d:"성공/대성공마다 검 가치 +180원",c:1,r:0,f:2},
+{k:"cocoon",n:"번데기",d:"2일 뒤 기본 검 3자루를 주고 사라집니다",c:1,r:0,f:2},
+{k:"vouch",n:"낡은 상품권",d:"유물 상점 새로 고침이 매일 2번 무료",c:2,r:1,f:2},
+{k:"phx",n:"불사조의 재",d:"검마다 한 번, 파괴를 막고 가치 30% 감소",c:3,r:1,f:2},
+{k:"cup",n:"식은 찻잔",d:"유지마다 검 가치 +8%",c:2,r:1,f:8},
+{k:"ccrown",n:"금 간 왕관",d:"손상으로 잃은 단계 가치의 50%를 보존",c:1,r:1,f:8},
+{k:"collar",n:"방울 목걸이",d:"신들림 중 타격마다 검 가치 +5%",c:2,r:1,f:8},
+{k:"dheart",n:"용의 심장",d:"성공/대성공마다 검 가치 +20%",c:4,r:2,f:16,u:"FORGE20_DRAGON"},
+{k:"mirror",n:"쌍둥이 거울",d:"같은 결과가 연속 2번이면 직전 유물 가치 보너스를 한 번 더",c:3,r:2,f:16}];
+RL.push(
+{k:"sickle",n:"낫과 망치",d:"각 결과의 기본 표 수를 6으로 맞춤 (업적 Clocking Out)",c:4,r:2,f:8,u:"FORGE_CLEAR"},
+{k:"syr",n:"도파민 주사기",d:"신들림 중 대성공·파괴 표만 남고 파괴 보호가 사라짐 (업적 Dopamine Syringe)",c:4,r:2,f:16,u:"FORGE_BROKEN10"},
+{k:"wick",n:"꺼지지 않는 심지",d:"신들림 +2초 (업적 No Rest for the Hammer)",c:4,r:1,f:8,u:"FORGE_FRENZY5"},
+{k:"rchg",n:"왕의 거스름돈",d:"초과해서 바친 공물의 50%만큼 다음 날 요구량 감소 (업적 Keep the Change)",c:3,r:1,f:8,u:"FORGE_TRIPLETRIBUTE"},
+{k:"pardon",n:"용의 사면",d:"목숨이 하나 남았을 때만 등장. 모든 죽음을 한 번 막고 사라짐 (업적 One Last Chance)",c:4,r:2,f:8,u:"FORGE_LASTCHANCE"},
+{k:"wled",n:"떠도는 유령의 장부",d:"상인이 물품 2개를 더 가져옴 (업적 I'll Take Everything)",c:2,r:1,f:8,u:"FORGE_SOLDOUT"});
+RL.push(
+{k:"corner",n:"꺾이지 않는 주춧돌",d:"각 검의 첫 파괴가 손상이 됨",c:4,r:2,f:8,u:"FORGE20_CITADEL"},
+{k:"dawn",n:"새벽 칼집",d:"부서진 검 강화의 40%를 다음 새 검에 물려주고 충전 +4. 부서진 성검과 함께 들면 합쳐집니다",c:3,r:2,f:8,u:"FORGE20_HOLY"},
+{k:"axle",n:"끝없는 구동축",d:"성공 2번마다 +2강",c:4,r:2,f:8,u:"FORGE20_SAW"},
+{k:"pcore",n:"완벽한 마나 핵",d:"신들림 중 대성공 표 +10",c:4,r:2,f:16,u:"FORGE20_RUNE"},
+{k:"twins",n:"쌍둥이의 인장",d:"살아남은 타격마다 2% 확률로 검 복제(바닥에 놓임)",c:4,r:2,f:16,u:"FORGE20_SPLIT"},
+{k:"eseed",n:"영원의 씨앗",d:"유지 표 +2. 유지 5번마다 다음 파괴가 유지로 (보호 최대 2)",c:4,r:2,f:16,u:"FORGE20_WORLDTREE",t:[0,0,2,0,0]},
+{k:"pearl",n:"심해의 진주",d:"손상 표 +4, 성공 표 −4",c:4,r:2,f:8,u:"FORGE20_FISH",t:[0,4,0,-4,0]});
+RL.push(
+{k:"sheart",n:"봉인된 심장",d:"신들림 중 유지마다 신들림 시간 +0.4초",c:2,r:1,f:8},
+{k:"bholy",n:"부서진 성검",d:"부서진 검 강화의 30%를 다음 새 검에 물려주고 충전 +3. 새벽 칼집과 함께 들면 합쳐집니다",c:1,r:1,f:2},
+{k:"dawnr",n:"새벽에 되살아난 성검",d:"부서진 검 강화의 70%를 다음 새 검에 물려주고 충전 +7. 물려받은 검의 파괴 확률이 부서진 검 단계당 1.5% 감소 (최대 50%). 합치기로만 얻음",c:0,r:2,f:99,u:"FUSION_ONLY"},
+{k:"lifec",n:"평생 계약",d:"파괴 표 −1. 공물 요구량 30% 감소. 가진 동안 매일 도착하는 검은 파괴 확률이 20% 감소 (업적 A Job for Life)",c:5,r:2,f:16,u:"FORGE_OVERTIME3",t:[-1,0,0,0,0]});
+RL.push(
+{k:"blind",n:"눈먼 주사위",d:"손상 또는 유지 뒤: 다음 내리치기에 대성공 표 +3",c:1,r:0,f:2},
+{k:"eye",n:"닫힌 제3의 눈",d:"유지 뒤: 다음 내리치기에 성공 표 +8",c:1,r:0,f:2},
+{k:"orb",n:"주인 없는 수정구",d:"다음 내리치기 결과를 미리 보여 줌. 충전 7, 하루 1씩 회복. 표나 확률이 바뀌면 예언이 사라짐",c:1,r:0,f:2},
+{k:"hook",n:"수집가의 갈고리",d:"하루 첫 검 교환이 검 2자루로 계산됨",c:2,r:1,f:2},
+{k:"pass",n:"저승 단골 패스",d:"상인 가격 −35%",c:2,r:1,f:2},
+{k:"kseal",n:"패배한 왕의 인장",d:"손상마다 다음 대성공에 +1강 저장. 저장된 보너스가 10 이상이면 이 검에 대성공 표 +4",c:2,r:1,f:8},
+{k:"knife",n:"운명 조각칼",d:"구매 즉시 고른 결과의 기본 표 1장을 이번 플레이 동안 제거. 유물 칸을 쓰지 않음",c:1,r:1,f:8},
+{k:"ossu",n:"납골당 왕의 칼집",d:"+7강 이상 검이 파괴되면 직전 결과의 표 1장을 이번 플레이 동안 영구히 얻음",c:3,r:2,f:8},
+{k:"tally",n:"세금 장부",d:"공물을 가득 채울 때마다 유물 상점 검 크레딧 +1",c:3,r:2,f:8},
+{k:"altar",n:"쌍면 제단",d:"버리면서 다음 내리치기를 표시된 결과로 고정. 홀수 일은 파괴, 짝수 일은 대성공",c:2,r:1,f:8},
+{k:"grip",n:"낡은 손잡이",d:"신들림 시간 +15% (터치 게임이라 속도 대신 신들림 길이로 반영)",c:2,r:1,f:8},
+{k:"kcup",n:"왕의 빈 잔",d:"유지가 나올 때마다 이 검에 대성공 표 +1",c:2,r:1,f:8},
+{k:"bellows",n:"홀린 풀무",d:"신들림 시간 +25% (터치 게임이라 속도 대신 신들림 길이로 반영)",c:3,r:2,f:8}
+);
+function rel(k){for(var i=0;i<RL.length;i++)if(RL[i].k===k)return RL[i];}
+function has(k){return s.rel.indexOf(k)>=0;}
+function bm(l){var m=1;if(s.cx&&s.cx.ib)m*=1-s.cx.ib;if(s.cx&&s.cx.lc)m*=.8;if(has("knot"))m*=.85;if(has("tongs")&&l>=6)m*=.75;if(has("scorch"))m*=1-Math.min(.2,.04*s.sc);if(has("splice"))m*=1-Math.min(.6,.15*s.cs);if(has("paper")&&s.hp)m*=.65;if(has("crown")&&s.gst>0)m*=s.gst>=3?.45:(s.gst===2?.55:.65);return m;}
+function tix(){var d=[0,0,0,0,0],i;s.rel.forEach(function(k){var x=rel(k).t;if(x)for(i=0;i<5;i++)d[i]+=x[i];});if(has("cog"))d[3]+=Math.floor(s.sn/2);d[3]+=s.bt||0;d[1]+=s.tk[0];d[2]+=s.tk[1];d[3]+=s.tk[2];d[4]+=s.tk[3];if(has("sickle")){d[0]-=3;d[1]+=3;d[2]+=1;d[3]-=5;d[4]+=4;}return [Math.max(0,9+d[0]),Math.max(0,3+d[1]),Math.max(0,5+d[2]),Math.max(0,11+d[3]),Math.max(0,2+d[4])];}
+function tixNow(){var t=tix();if(s.f&&has("syr"))return [t[0],0,0,0,t[4]];if(s.f||s.ht>0){t[0]=0;if(s.f&&has("pcore"))t[4]+=10;}return t;}
+var TN=["파괴","손상","유지","성공","대성공"],TB=[9,3,5,11,2];
+function tixOv(){
+ var t=tixNow(),o=odds(s.lv),L=[],i,sg=function(a){var r=[];for(var j=0;j<5;j++)if(a[j])r.push(TN[j]+" "+(a[j]>0?"+":"−")+Math.abs(a[j]));return r.join(", ");};
+ L.push("지금 검 +"+s.lv+"강 기준 표 수 (괄호는 기본값)");
+ for(i=0;i<5;i++)L.push(TN[i]+" "+t[i]+"장 ("+TB[i]+")"+(t[i]>TB[i]?" ▲":(t[i]<TB[i]?" ▼":"")));
+ L.push("현재 확률: 대성공 "+Math.round(o[0]*10)/10+"% · 성공 "+Math.round(o[1]*10)/10+"% · 유지 "+Math.round(o[2]*10)/10+"% · 손상 "+Math.round(o[3]*10)/10+"% · 파괴 "+Math.round(o[4]*10)/10+"%");
+ if(s.f)L.push("신들림 중이라 파괴 표가 빠진 상태입니다.");else if(s.ht>0)L.push("검을 달궈서 앞으로 "+s.ht+"번은 파괴가 나오지 않습니다.");
+ L.push("파괴는 표 수 대신 단계별 파괴 확률로 다시 환산됩니다.");
+ var src=[];
+ s.rel.forEach(function(k){var x=rel(k);if(x.t)src.push("· "+x.n+": "+sg(x.t));});
+ if(has("sickle"))src.push("· 낫과 망치: 각 결과 기본 표를 6장으로");
+ if(has("cog")&&s.sn>=2)src.push("· 청동 톱니: 성공 +"+Math.floor(s.sn/2)+" (이 검)");
+ if(s.bt)src.push("· 굶주린 어금니: 성공 +"+s.bt+" (이 검)");
+ var tk=[0,s.tk[0],s.tk[1],s.tk[2],s.tk[3]];if(tk.some(function(x){return x;}))src.push("· 상인 표: "+sg(tk));
+ if(has("pcore"))src.push("· 완벽한 마나 핵: 신들림 중 대성공 +10");
+ if(has("syr"))src.push("· 도파민 주사기: 신들림 중 파괴·대성공 표만 남음");
+ L.push("");L.push(src.length?"표를 바꾸는 것":"표를 바꾸는 유물이나 물품이 아직 없습니다.");
+ ov("보유 표",L.concat(src).join("\n"),[{t:"닫기",c:1,f:hide}]);}
+function baseOdds(l){
+ var d=[0,0,0,0,0],i,p=breakPct(l)/100;
+ s.rel.forEach(function(k){var x=rel(k).t;if(x)for(i=0;i<5;i++)d[i]+=x[i];});
+ if(has("cog"))d[3]+=Math.floor(s.sn/2);d[3]+=s.bt||0;d[1]+=s.tk[0];d[2]+=s.tk[1];d[3]+=s.tk[2];d[4]+=s.tk[3];if(has("sickle")){d[0]-=3;d[1]+=3;d[2]+=1;d[3]-=5;d[4]+=4;}
+ if(has("blind")&&(s.prev===2||s.prev===3))d[4]+=3;if(has("eye")&&s.prev===2)d[3]+=8;if(has("kseal")&&(s.sb||0)>=10)d[4]+=4;if(has("kcup"))d[4]+=(s.kc||0);d[0]-=(s.kb||0);
+ var nb=Math.max(0,9+d[0]),T=[Math.max(0,3+d[1]),Math.max(0,5+d[2]),Math.max(0,11+d[3]),Math.max(0,2+d[4])],S=T[0]+T[1]+T[2]+T[3],bk=bm(l),
+  br=nb*p*21/((1-p)*9),sh=S>0?br/(br+S)*bk:1,f=[sh],mod=nb!==9||T[0]!==3||T[1]!==5||T[2]!==11||T[3]!==2||bk!==1;
+ for(i=0;i<4;i++)f.push(S>0?(1-sh)*T[i]/S:0);
+ var raw=f.map(function(x){return x*1000;}),t=raw.map(function(x){return Math.floor(x+1e-9);}),left=1000-t.reduce(function(a,x){return a+x;},0);
+ var rm=raw.map(function(x,k){return Math.round((x-t[k])*1e6);}),ord=raw.map(function(x,k){return k;}).sort(function(a,b){return (rm[b]-rm[a])||(a-b);});
+ for(i=0;i<left;i++)t[ord[i]]++;
+ var r=[t[4]/10,t[3]/10,t[2]/10,t[1]/10,t[0]/10];
+ if(!mod&&l===50)r=[2.4,12.8,5.8,3.5,75.5];
+ if(s.lucky){var g=Math.min(5,r[1]);r[0]+=g;r[1]-=g;}
+ return r;
+}
+function odds(l){var b=baseOdds(l);if(!s.f&&!(s.ht>0))return b;if(s.f&&has("syr")){var g=b[0],k=b[4];return [g/(g+k)*100,0,0,0,k/(g+k)*100];}var t=100-b[4],r=[b[0]*100/t,b[1]*100/t,b[2]*100/t,b[3]*100/t,0];if(s.f&&has("pcore")){r=r.map(function(x){return x*1000/1010;});r[0]+=1000/1010;}return r;}
+function tick(){var l=Math.max(0,s.fe-Date.now());$("meter").textContent="신들림 "+(l/1000).toFixed(1)+"초 남음: 파괴 없음";$("ffill").style.width=Math.min(100,l/((s.fd||(has("wick")?6000:4000))/100))+"%";}
+function heat(){var t=Math.min(1,s.lv/10);
+ $("blade").style.setProperty("--c1","hsl("+(25+t*20)+",100%,"+(50+t*20)+"%)");
+ $("blade").style.setProperty("--c2","hsl(40,100%,"+(75+t*20)+"%)");}
+function mark(i){for(var k=0;k<5;k++)$("o"+k).classList.toggle("on",k===i);}
+function draw(){
+ var q=need();
+ $("date").textContent=dateStr(s.day);$("dn").textContent="("+s.day+" / "+YEAR+"일)";
+ $("hearts").textContent="♥".repeat(s.lives)+"♡".repeat(Math.max(0,maxL()-s.lives));
+ $("total").textContent=won(s.total);$("target").textContent=won(q);
+ $("fill").style.width=Math.min(100,s.total/q*100)+"%";
+ $("sw").textContent=s.swords;$("wal").textContent=won(s.wallet)+(s.pend?" (내일 +"+won(s.pend)+")":"");var iv=[];if(s.scale)iv.push("용 비늘 "+s.scale);if(s.clk)iv.push("후회의 태엽 "+s.clk);if(s.time)iv.push("시간 부적 "+s.time);if(s.dust)iv.push("별가루 "+s.dust);if(s.guard)iv.push("방패 부적 "+s.guard);if(s.lucky)iv.push("행운의 망치(오늘)");if(s.cut)iv.push("감면장(오늘)");if(s.stor.length>3)iv.push("보관 칸 "+s.stor.length);if(s.rel.length)iv.push("유물 "+s.rel.length+"/"+mx());
+ $("inv").textContent=iv.length?iv.join(" · "):"보유 물품 없음";
+ s.eq.forEach(function(k,i){if(k&&!(s[k]>0))s.eq[i]=null;});
+ var sb=$("items").children;for(var q=0;q<3;q++){var kk=s.eq[q];sb[q].className=kk?"on":"";sb[q].textContent=(q+1)+"번 칸\n"+(kk?IT[kk].n+" ×"+s[kk]:"비어 있음");}
+ var ow=[];["dust","time","guard"].forEach(function(k){if(s[k]>0)ow.push(IT[k].n+" ×"+s[k]+(s.eq.indexOf(k)>=0?"":" (칸에 안 넣음)"));});
+ $("owned").textContent="보유 아이템: "+(ow.length?ow.join(" · "):"없음")+"\n유물: "+(s.rel.length?s.rel.map(function(k){return rel(k).n;}).join(", "):"없음");$("nextm").textContent=merText()+(s.endless&&s.rm?" · 용 재도전 가능":"");$("calbtn").disabled=!!s.f;$("relbtn").disabled=!!(s.day<2||s.f||s.pre);$("orbbtn").style.display=has("orb")?"":"none";$("orbbtn").textContent="수정구 ("+orbc()+"/7)";$("orbbtn").disabled=!!(s.dead||s.f||s.pre);$("soulbtn").style.display=(s.bell||ownsLv(8)>=SOUL_LV)?"":"none";$("soulbtn").textContent=s.bell?"영혼의 종":"영혼의 종 설치";$("soulbtn").disabled=!!(s.f||s.pre);$("annexbtn").style.display=(s.an||ownsLv(0)>=21)?"":"none";$("annexbtn").textContent=s.an?"별관":"별관 문 설치";$("annexbtn").disabled=!!(s.f||s.pre);$("dragbtn").style.display=(last()||(s.endless&&s.rm))?"":"none";$("dragbtn").textContent=s.endless?"용과 재도전":"드래곤 도전";$("dragbtn").disabled=!!(s.f||s.pre);
+ $("strike").textContent=s.ready?"신들림 내리치기":"내리치기";$("strike").className=s.ready?"go":"";$("offer").className=s.end?"go":"alt";
+ $("dust").disabled=!(s.dust>0&&!s.dead&&!s.f&&!s.ready);$("dust").textContent="별가루 사용 ("+s.dust+")";
+ $("keep").disabled=!(stored().length||(!s.dead&&s.stor.indexOf(null)>=0));
+ $("shopbtn").style.display=(isMer(s.day))?"":"none";$("shopbtn").disabled=!!(s.f||s.pre);
+ var st=$("store");st.innerHTML="";
+ s.stor.forEach(function(v,i){var e=document.createElement("button");e.textContent=v===null?"빈 칸":"+"+v+"강";e.className=v===null?"":"full";e.disabled=v===null||s.f;e.onclick=function(){slot(i);};st.appendChild(e);});
+ var fw=$("floor");fw.innerHTML="";s.flr.forEach(function(f,i){var e=document.createElement("button");e.textContent="+"+f.l+"강";e.className="full";e.disabled=!!s.f;e.onclick=function(){floorOv(i);};fw.appendChild(e);});
+ $("floorlbl").textContent=s.flr.length?"바닥에 놓은 검 "+s.flr.length+"자루 (다음 날에도 남습니다)":"";$("dropbtn").disabled=!!(s.dead||s.f);
+ $("lv").textContent="+"+s.lv+"강";var fo=form(s.lv),nf=nextForm(s.lv);$("fm").textContent=fo?fo.n+" · "+fo.a:(nf?"다음 형태 +"+nf.lv+"강":"");$("val").textContent=won(value(s.lv,0,s.cx));if(!s.dead&&s.cx&&s.cx.fa!=null){$("fm").textContent=fname()+((s.peak>=15||s.cx.fa>=6)?" · "+FK[s.cx.fa]+" 계열":"");cdxAdd("f",fname());}
+ if(!s.f)$("meter").textContent=s.ready?"신들림 준비 완료: 내리치기를 누르세요":"신들림 충전 "+Math.min(s.n,10)+" / 10";
+ $("meter").className=(s.f||s.ready)?"meter on":"meter";$("fb").className=s.f?"fb on":"fb";var pp=$("pips").children;for(var j=0;j<10;j++)pp[j].className=(s.f||j<Math.min(s.n,10))?"on":"";$("pips").className="pips"+(s.ready?" full":"")+(s.f?" use":"");
+ document.body.classList.toggle("frenzy",!!s.f);
+ var o=odds(s.lv);
+ for(var i=0;i<5;i++){$("o"+i).querySelector("b").textContent=(Math.round(o[i]*10)/10)+"%";}
+ var tx=tixNow();$("tixl").textContent="보유 표 · 파괴 "+tx[0]+" · 손상 "+tx[1]+" · 유지 "+tx[2]+" · 성공 "+tx[3]+" · 대성공 "+tx[4];
+ $("heatbtn").disabled=!!(s.dead||s.f||!s.first||s.lv!==0||s.hd);$("heatbtn").textContent=s.ht>0?"달궈짐 ("+s.ht+"회)":"검 달구기";$("clkbtn").style.display=(s.clk>0)?"":"none";$("clkbtn").textContent="후회의 태엽 ("+s.clk+")";
+ heat();
+}
+function ov(t,p,btns){
+ $("endX").innerHTML=""; $("endT").textContent=t;$("endP").textContent=p;var b=$("endB");b.innerHTML="";
+ btns.forEach(function(x){var e=document.createElement("button");e.textContent=x.t;e.disabled=!!x.d;if(x.c)e.className="alt";e.onclick=x.f;b.appendChild(e);});
+ $("end").className="end show";}
+function hide(){$("end").className="end";}
+function newBlade(){clearTimeout(ft);clearInterval(fi);s.lv=0;s.sc=0;s.cs=0;s.hp=false;s.gst=0;s.sn=0;s.prev=-1;s.first=true;s.hd=false;s.ht=0;s.cb=false;s.es=0;s.eh=0;s.bl=0;s.sb=0;s.kc=0;s.pred=null;s.hc=0;s.peak=0;s.cx=nxCx();if(has("lifec")&&!s.cx.k2)s.cx.lc=1;s.cc=0;s.mr=0;s.pr2=-1;s.lb=null;s.px=false;s.bt=s.tp?6:0;s.tp=0;s.n=0;s.f=false;s.ready=false;s.end=false;s.dead=false;$("blade").className="blade";mark(-1);$("log").textContent=(s.got?"어젯밤 정산금 "+won(s.got)+"이 지갑에 들어왔습니다. ":"")+"검을 내리쳐 강화하세요.";s.got=0;if((has("dawn")||has("bholy")||has("dawnr"))&&s.inh>0){s.lv=s.inh;s.n=s.inc||4;s.cx.ib=s.ib||0;s.inh=0;s.ib=0;}draw();}
+function startDay(){if(has("orb"))s.oc=Math.min(7,orbc()+1);if(s.day%2===0&&ownsLv(6)>=0&&(s.wt||0)<6){var tv=[3+s.tk[0],5+s.tk[1],11+s.tk[2],2+s.tk[3]],mi=tv.indexOf(Math.max.apply(null,tv));s.tk[mi]++;s.wt=(s.wt||0)+1;}
+ clearTimeout(ft);clearInterval(fi);s.rm=!!s.endless&&s.day>24&&(s.day-24)%3===0;s.dc=s.nd||0;s.nd=0;s.got=s.pend||0;s.wallet+=s.got;s.pend=0;
+ s.total=0;s.swords=(s.carry||0)+3+(has("supply")?1:0)+Math.min(3,s.xs||0);s.xs=0;s.carry=0;s.wb=false;s.rr=0;if(s.cd&&s.day>=s.cd){s.rel.splice(s.rel.indexOf("cocoon"),1);s.cd=0;s.swords+=3;}s.pre=false;s.lv=0;s.n=0;s.f=false;s.ready=false;s.end=false;s.lucky=false;s.cut=false;s.dead=true;if(s.day>=2)roll();$("blade").className="blade";mark(-1);draw();
+ if(isMer(s.day)){s.sold={};s.tb=false;s.belled=false;mkStock();s.pre=true;shop();}else newBlade();}
+function mkStock(){var cr=s.day>=18&&mx()<9;s.stock=ITEMS.map(function(_,i){return i;}).filter(function(i){return ITEMS[i].d0<=s.day&&ITEMS[i].d0!==18&&!(ITEMS[i].full&&ITEMS[i].full());}).sort(function(){return Math.random()-.5;}).filter((function(){var t=0;return function(i){if(ITEMS[i].tk)return t++<1;return true;};})()).slice(0,(has("wled")?6:4)-(cr?1:0));if(cr)s.stock.push(7);}
+var ITEMS=[
+ {n:"갈라진 용 비늘",p:.3,min:500,d0:3,max:3,d:"다음에 파괴가 나오면 막아 줍니다 (신들림 중 사용 불가)",f:function(){s.scale=(s.scale||0)+1;}},
+ {n:"후회의 태엽",p:.85,min:1500,d0:3,max:2,d:"직전 내리치기를 되돌립니다. 부서진 검도 되살립니다",f:function(){s.clk=(s.clk||0)+1;}},
+ {n:"차가운 별 조각",p:.45,min:720,d0:6,max:3,d:"신들림 충전 +3 (신들림 중 사용 불가)",f:function(){s.dust++;}},
+ {n:"손상 표",p:1.5,min:0,d0:6,max:1,tk:1,d:"이번 플레이 동안 손상 표 +1 (방문당 표 1장)",f:function(){s.tk[0]++;s.tb=true;}},
+ {n:"유지 표",p:1.5,min:0,d0:6,max:1,tk:1,d:"이번 플레이 동안 유지 표 +1 (방문당 표 1장)",f:function(){s.tk[1]++;s.tb=true;}},
+ {n:"성공 표",p:1.5,min:0,d0:6,max:1,tk:1,d:"이번 플레이 동안 성공 표 +1 (방문당 표 1장)",f:function(){s.tk[2]++;s.tb=true;}},
+ {n:"대성공 표",p:1.5,min:0,d0:6,max:1,tk:1,d:"이번 플레이 동안 대성공 표 +1 (방문당 표 1장)",f:function(){s.tk[3]++;s.tb=true;}},
+ {n:"상인의 외상 선반",p:2,min:0,d0:18,max:1,d:"유물 칸 +1 (최대 9)",full:function(){return mx()>=9;},f:function(){s.cs9=(s.cs9||0)+1;}},
+ {n:"보관함 확장",p:.6,min:0,d0:3,max:1,d:"보관 칸이 1개 늘어납니다 (최대 5칸)",f:function(){s.stor.push(null);},full:function(){return s.stor.length>=5;}},
+ {n:"세계수 가지",p:1,min:1000,d0:3,max:1,d:"세계수 계열 검 +0 (기본 가치 2배, 다음 검으로 도착)",f:function(){s.sp.push(6);s.swords++;}},
+ {n:"물고기 검 조각",p:1,min:1000,d0:3,max:1,d:"물고기검 계열 검 +0 (기본 가치 2배, 다음 검으로 도착)",f:function(){s.sp.push(7);s.swords++;}},
+ {n:"녹슨 관 못",p:1,min:1000,d0:3,max:1,d:"장례검 계열 검 +0 (기본 가치 2배, 다음 검으로 도착)",f:function(){s.sp.push(8);s.swords++;}}
+];
+function price(i){var it=ITEMS[i];return Math.ceil(Math.max(it.min,it.p*quota(s.day))*(1+0.2*(s.sold[i]||0))*(has("pass")?.65:1)/10-1e-9)*10;}
+function closeShop(back){hide();if(s.end&&s.swords>0){s.end=false;newBlade();return;}if(s.pre){s.pre=false;newBlade();}else if(back)back();}
+function shop(back){
+ draw();
+ var btns=s.stock.map(function(i){var it=ITEMS[i],k=s.sold[i]||0,p=price(i),late=!!back&&!!it.t,full=!!(it.full&&it.full()),out=k>=it.max||full||late;
+  return {t:it.n+" · "+won(p)+"\n"+it.d+(late?" (오늘은 이미 끝났습니다)":(full?" (더 필요하지 않습니다)":(it.max<99?" (남은 "+(it.max-k)+"개)":""))),d:out||s.wallet<p||(it.tk&&s.tb),f:function(){s.wallet-=p;s.sold[i]=k+1;it.f();if(s.stock.every(function(j){return (s.sold[j]||0)>=ITEMS[j].max;}))ach("FORGE_SOLDOUT");autoEq();$("log").textContent=it.n+"을(를) 샀습니다. "+it.d+".";shop(back);}};});
+ if(s.bell&&!s.belled)btns.push({t:"영혼의 종 울리기 (하루 한 번 · 무료로 물품 갱신)",f:function(){s.belled=true;mkStock();$("log").textContent="영혼의 종이 울려 상인의 물품이 새로 바뀌었습니다.";shop(back);}});
+ btns.push({t:"닫기",c:1,f:function(){closeShop(back);}});
+ ov("상인이 찾아왔습니다","지갑 "+won(s.wallet)+". 오늘은 상인이 머무는 날이라 하루 동안 언제든 다시 살 수 있습니다.",btns);}
+function takeOut(i){
+ var x=s.stor[i];if(x===null||s.f)return;
+ if(s.end){s.cx=s.sx[i]||{m:1,f:0};s.sx[i]=null;s.stor[i]=null;s.swords=1;s.end=false;s.dead=false;$("blade").className="blade";s.lv=x;s.n=0;s.ready=false;mark(-1);$("log").textContent="+"+x+"강 검을 꺼냈습니다. 이 검으로 다시 강화합니다.";}
+ else if(!s.dead){var tx=s.cx;s.cx=s.sx[i]||{m:1,f:0};s.sx[i]=tx;s.stor[i]=s.lv;s.lv=x;s.n=0;s.ready=false;mark(-1);$("log").textContent="+"+x+"강 검을 꺼냈습니다.";}
+ else return;
+ hide();draw();}
+function slot(i){
+ var x=s.stor[i];if(x===null||s.f)return;
+ ov("보관 중인 검 +"+x+"강","가치 "+won(value(x,0,s.sx[i]))+". "+(s.end?"바치면 공물에 더해지고, 꺼내서 강화하면 이 검으로 다시 강화를 이어 갑니다.":s.dead?"바치면 오늘 공물에 더해집니다.":"바치면 오늘 공물에 더해지고, 교체하면 지금 강화 중인 검이 이 칸에 들어갑니다."),[
+  {t:"바치기 ("+won(value(x,0,s.sx[i]))+")",c:1,f:function(){fishTrib(s.sx[i],x);s.stor[i]=null;s.total+=value(x,0,s.sx[i]);$("log").textContent="보관 중이던 +"+x+"강 검을 "+won(value(x,0,s.sx[i]))+"에 바쳤습니다.";hide();draw();}},
+  {t:s.end?"꺼내서 강화 (이 검으로 다시 시작)":"꺼내서 강화 (지금 검과 교체)",d:s.dead&&!s.end,f:function(){takeOut(i);}},
+  {t:"닫기",f:hide}]);}
+function endFz(){clearInterval(fi);if(s.dead)return;s.f=false;s.n=0;if(has("hbell"))s.lv=Math.min(MAXLV,s.lv+2);$("log").textContent="신들림이 끝났습니다. 다시 파괴 위험이 돌아옵니다."+(has("hbell")?" 머리 없는 종이 울려 +2강.":"");draw();}
+function schedFz(){clearTimeout(ft);ft=setTimeout(endFz,Math.max(0,s.fe-Date.now()));}
+function startFrenzy(){ach("FORGE_FIRSTFRENZY");s.fz=(s.fz||0)+1;if(s.fz>=5)ach("FORGE_FRENZY5");s.f=true;s.fd=(has("wick")?6000:4000)*(has("grip")?1.15:1)*(has("bellows")?1.25:1);s.fe=Date.now()+s.fd;fi=setInterval(tick,50);tick();schedFz();}
+function addCharge(k){s.n+=k;if(s.n>=10&&!s.f&&!s.ready){s.ready=true;$("log").textContent+=" 신들림 준비 완료! 내리치기를 누르면 신들림에 들어갑니다.";}}
+var AC=[["FORGE_FIRST10","One More Hit?","검을 처음 +10강까지 강화"],["FORGE_FIRSTDEATH","Now Hiring","드래곤에게 처음 패배"],["FORGE_FIRSTFRENZY","Hammer Time","처음 신들림 진입"],["FORGE_CLEAR","Clocking Out","드래곤을 쓰러뜨리고 계약 완수"],["FORGE_BROKEN10","Dopamine Syringe","한 번의 플레이에서 검 10자루 파괴"],["FORGE_FRENZY5","No Rest for the Hammer","한 번의 플레이에서 신들림 5번"],["FORGE_TRIPLETRIBUTE","Keep the Change","공물 요구량의 5배 이상 바치기"],["FORGE_LASTCHANCE","One Last Chance","경고 1개 남은 채로 공물 채우기"],["FORGE_SOLDOUT","I'll Take Everything","상인 방문 중 모든 물품 구매"],["FORGE_OVERTIME3","A Job for Life","엔딩 뒤 무한 모드에서 공물을 3번 가득 채우기"],["FORGE_ALL_SWORDS","You Forged ALL of These?","검 도감 78종을 모두 발견"],["FORGE_ALL_RELICS","Not a Hoarder. A Collector.","유물 도감을 모두 발견 (소모품 제외)"]];
+var FI=["CITADEL","HOLY","SAW","DRAGON","RUNE","SPLIT","WORLDTREE","FISH","FUNERARY"],FK=["성채검","성검","톱날검","용아검","룬검","분열검","세계수","물고기검","장례검"];
+FI.forEach(function(f,i){AC.push(["FORGE20_"+f,FK[i]+" 숙련",FK[i]+" 계열 검을 +30강까지"]);});
+function achGet(){try{return JSON.parse(localStorage.getItem("forgeAch")||"{}");}catch(e){return {};}}
+function ach(id){var a=achGet();if(a[id])return;a[id]=1;try{localStorage.setItem("forgeAch",JSON.stringify(a));}catch(e){}var x=AC.filter(function(c){return c[0]===id;})[0];if(x)setTimeout(function(){var rr=RL.filter(function(r){return r.u===id;})[0];if(rr)cdxAdd("r",rr.k);$("log").textContent+=" 🏆 업적: "+x[1]+(rr?" · 유물 해금: "+rr.n:"");},0);}
+$("achbtn").onclick=function(){if(s.f)return;var a=achGet();ov("업적 ("+AC.filter(function(c){return a[c[0]];}).length+" / "+AC.length+")",AC.map(function(c){return (a[c[0]]?"✔ ":"✖ ")+c[1]+" · "+c[2];}).join("\n")+"\n\n검 도감 "+allForms().filter(function(n){return CD.f[n];}).length+" / "+allForms().length+" · 유물 도감 "+RL.filter(function(x){return CD.r[x.k];}).length+" / "+RL.length+"\n해금 유물: 달성하면 유물 룰렛에 나옵니다.",[{t:"닫기",c:1,f:hide}]);};
+$("clkbtn").onclick=function(){if(!(s.clk>0)||!s.snap||s.f)return;var q=s.snap;clearTimeout(s.ut);s.clk--;s.lv=q.lv;s.cx=q.cx;s.n=q.n;s.ready=q.ready;s.prev=q.prev;s.first=q.first;s.hp=q.hp;s.gst=q.gst;s.sn=q.sn;s.es=q.es;s.eh=q.eh;s.cb=q.cb;s.sb=q.sb;s.kc=q.kc;s.pred=null;s.swords=q.sw;s.total=q.tot;s.snap=null;s.dead=false;s.end=false;$("blade").className="blade";mark(-1);$("log").textContent="후회의 태엽이 직전 내리치기를 되돌렸습니다.";draw();};
+$("heatbtn").onclick=function(){if(s.dead||s.f||!s.first||s.lv!==0||s.hd)return;s.hd=true;s.ht=3;$("log").textContent="검을 달궜습니다. 처음 세 번의 내리치기에서는 파괴되지 않습니다. 손상은 여전히 나올 수 있습니다.";draw();};
+function rec(){try{var b=+localStorage.getItem("forgeBestDay")||0;if(s.day>b){localStorage.setItem("forgeBestDay",s.day);b=s.day;}return b;}catch(e){return s.day;}}
+function reset(){s={start:(function(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());})(),day:1,lives:LIVES,wallet:0,pend:0,got:0,total:0,swords:3,time:0,dust:0,fbn:0,mlx:0,an:0,endless:false,ot:0,rm:false,inh:0,inc:0,ib:0,sold:{},stock:[],stor:[null,null,null],pre:false,lv:0,n:0,f:false,ready:false,end:false,guard:0,lucky:false,cut:false,dead:true,rel:[],roff:[],xs:0,wb:false,sc:0,cs:0,gd:0,gp:0,hp:false,gst:0,sn:0,prev:-1,first:true,bl:0,hc:0,peak:0,flr:[],carry:0,eq:[null,null,null],cx:{m:1,f:0},sx:[null,null,null],cc:0,mr:0,pr2:-1,lb:null,px:false,bt:0,tp:0,cd:0,rr:0,fz:0,br:0,ht:0,hd:false,tk:[0,0,0,0],scale:0,clk:0,cs9:0,sp:[],ln:[],tb:false,snap:null,wt:0};hide();startDay();if(!s.pre)ov("대장간 계약",YEAR+"일 동안 매일 공물을 채우고, 마지막 날 직접 단련한 검으로 드래곤을 처치하면 진엔딩입니다.\n\n· 검은 최대 +"+MAXLV+"강까지 강해지고, 검의 가치가 곧 전투력입니다.\n· +30강 이상의 최종 형태 검은 전투에서 특수 능력이 발동합니다.\n· 경고(목숨)는 3번입니다. 3일마다 상인이 옵니다.\n· 가장 강한 검은 공물로 바치지 말고 보관함에 두세요.\n· 드래곤 전투력 "+fmt(dragonHP()),[{t:"시작하기",c:1,f:pickStart}]);}
+function endDay(){
+ s.end=false;
+ var q=need(),ok=s.total>=q,sur=ok?s.total-q:0,msg;
+ s.nd=(ok&&has("rchg"))?Math.floor((s.total-q)/2):0;if(ok){if(has("tally"))s.cr=(s.cr||0)+1;if(s.endless){s.ot=(s.ot||0)+1;if(s.ot>=3)ach("FORGE_OVERTIME3");}if(s.total>=5*q)ach("FORGE_TRIPLETRIBUTE");if(s.lives===1)ach("FORGE_LASTCHANCE");s.pend=(s.pend||0)+sur;msg="공물 "+won(s.total)+" / 요구 "+won(q)+". 공물을 채웠습니다."+(sur?" 남은 "+won(sur)+"은 내일 아침 지갑에 들어옵니다.":"");}
+ else{s.lives--;msg="공물 "+won(s.total)+" / 요구 "+won(q)+". 공물을 채우지 못해 목숨이 하나 사라졌습니다.";}
+ draw();
+ if(s.lives<=0&&has("pardon")){s.rel.splice(s.rel.indexOf("pardon"),1);s.lives=1;msg+=" 용의 사면이 죽음을 막아 주었습니다.";draw();}if(s.lives<=0){ov("목숨이 모두 사라졌습니다",msg+" "+s.day+"일차에 끝났습니다. 최고 기록 "+rec()+"일차.",[{t:"다시 도전",c:1,f:reset}]);return;}
+ if(last()){if(!ok){ov("마지막 날 공물을 채우지 못했습니다",msg+" 드래곤에게 도전할 자격을 잃었습니다. 최고 기록 "+rec()+"일차.",[{t:"다시 도전",c:1,f:reset}]);return;}dragonOv(false,msg);return;}
+ s.msg=msg;dayOv();}
+function dayOv(){var bs=[{t:"다음 날",c:1,f:function(){hide();s.day++;startDay();}}];if(isMer(s.day))bs.unshift({t:"상인에게서 사기",f:function(){shop(dayOv);}});ov(dateStr(s.day)+" 정산",s.msg,bs);}
+function waitEnd(){s.end=true;s.dead=true;s.f=false;s.n=0;s.ready=false;clearTimeout(ft);clearInterval(fi);$("blade").className="blade gone";mark(-1);$("log").textContent="남은 검이 없습니다. 보관함의 검을 바칠 수 있고, 바치기를 누르면 오늘 공물을 정산하고 다음 날로 넘어갑니다.";draw();}
+function used(){s.swords=Math.max(0,s.swords-1);draw();s.ut=setTimeout(s.swords>0?newBlade:waitEnd,700);}
+$("strike").onclick=function(){
+ if(s.dead)return;
+ if(s.lv>=MAXLV){$("log").textContent="최종 형태(+"+MAXLV+"강)에 도달했습니다. 더 강화할 수 없습니다. 보관해 두세요.";return;}
+ s.snap={lv:s.lv,cx:JSON.parse(JSON.stringify(s.cx)),n:s.n,ready:s.ready,prev:s.prev,first:s.first,hp:s.hp,gst:s.gst,sn:s.sn,sw:s.swords,tot:s.total,es:s.es,eh:s.eh,cb:s.cb,sb:s.sb,kc:s.kc};var b=$("blade");b.classList.remove("hit");void b.offsetWidth;b.classList.add("hit");
+ var fz=false;if(s.ready&&!s.f){s.ready=false;fz=true;startFrenzy();}
+ var o=odds(s.lv),r=orbR(o),acc=0,res=s.f?1:4;if(s.ht>0)s.ht--;
+ for(var i=0;i<5;i++){acc+=o[i];if(r<acc){res=i;break;}}
+ if(s.af!=null){if(!(s.af===4&&s.f))res=s.af;s.af=null;}
+ var pd=false;if(res===4){if(has("scab")&&!s.wb){s.wb=true;res=3;pd=true;}else if(has("spine")&&s.gp>0){s.gp--;res=3;pd=true;}else if(has("phx")&&!s.px){s.px=true;s.cx.m*=0.7;res=2;pd=true;}else if(ownsLv(1)>=18&&Math.random()<Math.min(.5,ownsLv(1)/100)){res=2;pd=true;}else if(has("corner")&&!s.cb){s.cb=true;res=3;pd=true;}else if(has("eseed")&&(s.es||0)>0){s.es--;res=2;pd=true;}else if(s.scale>0&&!s.f){s.scale--;res=2;pd=true;}}
+ if(res===4&&s.time>0&&eqd("time")){mark(4);s.time--;$("log").textContent="시간 부적이 시간을 되돌렸습니다. 파괴 전 상태로 돌아왔습니다.";draw();return;}
+ var gd=false;if(res===3&&s.guard>0&&eqd("guard")){s.guard--;gd=true;}
+ mark(res);
+ if(res===2&&s.f&&has("sheart")){s.fe+=400;schedFz();}
+ if(res===0){s.lv+=2;$("log").textContent="대성공. 단번에 +2강입니다.";}
+ else if(res===1){s.lv+=1;$("log").textContent="성공. +1강입니다.";}
+ else if(res===2){$("log").textContent="유지. 단계가 그대로입니다.";}
+ else if(res===3&&gd){$("log").textContent="방패 부적이 손상을 막아 주었습니다. 단계가 그대로입니다.";}
+ else if(res===3){s.lv=Math.max(0,s.lv-1);$("log").textContent="손상. 1강이 내려갔습니다.";}
+ else{inherit();if(has("tooth")&&s.lv>=4)s.tp=1;if(has("ossu")&&s.lv>=7&&s.prev>=0&&s.prev<=3)s.tk[3-s.prev]++;if(has("chal"))s.total+=Math.round((s.f?.4:.3)*value(Math.max(s.peak,s.lv),0,s.cx));if(has("ledg")&&s.lv>=7)s.xs=Math.min(3,(s.xs||0)+1);s.br=(s.br||0)+1;if(s.br>=10)ach("FORGE_BROKEN10");s.dead=true;b.classList.add("broke");$("log").textContent="파괴. 검이 산산조각 났습니다.";used();return;}
+ fx2(res,pd,gd);fx(res,pd,gd);s.lv=Math.min(MAXLV,s.lv);pk();
+ if(!s.f)addCharge(1);if(has("twins")&&Math.random()<.02){s.flr.push({l:s.lv,x:{m:s.cx.m,f:s.cx.f,fa:s.cx.fa,k2:s.cx.k2,lc:s.cx.lc,ib:s.cx.ib}});$("log").textContent+=" 쌍둥이의 인장이 검을 복제해 바닥에 놓았습니다.";}
+ if(fz)$("log").textContent+=" 신들림 상태가 되었습니다. 4초 동안 파괴되지 않습니다.";
+ draw();};
+function settle(){
+ if(last()&&s.total<need()){ov("공물이 부족합니다","마지막 날 공물을 채우지 못하면 드래곤에게 도전할 수 없습니다. 필요 "+won(need())+" · 현재 "+won(s.total)+". 보관함의 검을 바쳐 채우세요.",[{t:"계속 준비하기",c:1,f:hide},{t:"포기하고 정산하기",f:endDay}]);return;}
+ endDay();}
+function offerCur(){fishTrib(s.cx,Math.max(s.peak||0,s.lv));var v=value(s.lv,0,s.cx);s.dead=true;s.total+=v;$("log").textContent="+"+s.lv+"강 검을 "+won(v)+"에 바쳤습니다.";used();}
+function offerPick(){
+ var bs=[];
+ if(!s.dead&&!s.end)bs.push({t:"지금 검 바치기 (+"+s.lv+"강 · "+won(value(s.lv,0,s.cx))+")",c:1,f:function(){hide();offerCur();}});
+ s.stor.forEach(function(z,i){if(z!==null)bs.push({t:"보관함 +"+z+"강 · "+won(value(z,0,s.sx[i])),f:function(){fishTrib(s.sx[i],z);var v=value(z,0,s.sx[i]);s.stor[i]=null;s.sx[i]=null;s.total+=v;$("log").textContent="보관 중이던 +"+z+"강 검을 "+won(v)+"에 바쳤습니다. 오늘 공물 "+won(s.total)+" / "+won(need());draw();offerPick();}});});
+ s.flr.forEach(function(f,i){bs.push({t:"바닥 +"+f.l+"강 · "+won(value(f.l,0,f.x)),f:function(){fishTrib(f.x,f.l);var v=value(f.l,0,f.x);s.flr.splice(i,1);s.total+=v;$("log").textContent="바닥의 +"+f.l+"강 검을 "+won(v)+"에 바쳤습니다. 오늘 공물 "+won(s.total)+" / "+won(need());draw();offerPick();}});});
+ bs.push(s.end?{t:"정산하기",c:1,f:function(){hide();settle();}}:{t:"닫기",f:hide});
+ ov("바칠 검 선택","바칠 검을 고르세요. 오늘 공물 "+won(s.total)+" / 요구 "+won(need())+".",bs);}
+$("offer").onclick=function(){
+ var hs=s.stor.some(function(z){return z!==null;})||s.flr.length>0;
+ if(s.end){if(hs){offerPick();return;}settle();return;}
+ if(s.dead)return;
+ if(!hs){offerCur();return;}
+ offerPick();};
+$("keep").onclick=function(){keepOv([]);};
+function keepOv(sel){
+ var idx=[];s.stor.forEach(function(v,i){if(v!==null)idx.push(i);});
+ sel=(sel||[]).filter(function(i){return s.stor[i]!==null;});
+ var sm=sel.reduce(function(a,i){return a+value(s.stor[i],0,s.sx[i]);},0),empty=s.stor.indexOf(null);
+ var bs=[{t:sel.length?"선택한 검 바치기 ("+sel.length+"자루 · "+won(sm)+")":"바칠 검을 선택하세요",c:1,d:!sel.length,f:function(){sel.forEach(function(i){fishTrib(s.sx[i],s.stor[i]);s.stor[i]=null;});s.total+=sm;$("log").textContent="보관함의 검 "+sel.length+"자루를 "+won(sm)+"에 바쳤습니다.";hide();draw();}}];
+ if(idx.length>1)bs.push({t:sel.length===idx.length?"선택 해제":"전체 선택",f:function(){keepOv(sel.length===idx.length?[]:idx.slice());}});
+ if(sel.length===1&&!s.f&&(s.end||!s.dead))bs.push({t:"꺼내서 강화 (+"+s.stor[sel[0]]+"강)"+(s.end?"":" · 지금 검과 교체"),f:function(){takeOut(sel[0]);}});
+ if(!s.dead&&empty>=0)bs.push({t:"지금 검 보관하기 (+"+s.lv+"강)",f:function(){s.sx[empty]=s.cx;s.stor[empty]=s.lv;s.dead=true;$("log").textContent="+"+s.lv+"강 검을 보관함에 넣었습니다.";hide();used();}});
+ bs.push({t:"닫기",f:hide});
+ ov("보관함",idx.length?"바칠 검을 눌러 고르세요. 여러 자루를 함께 고를 수 있습니다.":"보관 중인 검이 없습니다.",bs);
+ var g=document.createElement("div");g.className="picks";
+ idx.forEach(function(i){var e=document.createElement("button"),on=sel.indexOf(i)>=0;e.className=on?"on":"";e.setAttribute("aria-pressed",on?"true":"false");e.textContent="+"+s.stor[i]+"강\n"+won(value(s.stor[i],0,s.sx[i]));e.onclick=function(){keepOv(on?sel.filter(function(j){return j!==i;}):sel.concat(i));};g.appendChild(e);});
+ $("endX").appendChild(g);}
+function calMax(){var c=dayDate(YEAR),b=s.start;return (c.getFullYear()-b.getFullYear())*12+c.getMonth()-b.getMonth();}
+function swordPick(){var a=[];if(!s.dead)a.push({l:s.lv,fa:s.cx.fa,n:"손에 든 검"});s.stor.forEach(function(v,i){if(v!==null)a.push({l:v,fa:(s.sx[i]||{}).fa,n:"보관함 "+(i+1)+"번"});});s.flr.forEach(function(f,i){a.push({l:f.l,fa:(f.x||{}).fa,n:"바닥 "+(i+1)+"번"});});return a;}
+function total(P,f){return P*(f?1.2+f.k:1.5);}
+function battle(c){
+ var P=value(c.l),f=form(c.l),D=dragonHP(),hp=D,L=[],r,dmg;if(f&&c.fa!=null)f={n:fnm(c.fa,c.l),a:ABIL[c.fa],k:KA[c.fa]||f.k,h:HITS[c.fa]||1};
+ L.push("+"+c.l+"강 "+(f?f.n:"검")+"(전투력 "+fmt(P)+")이 드래곤(전투력 "+fmt(D)+")에 맞섭니다.");
+ for(r=1;r<=5&&hp>0;r++){
+  if(r===3&&f){dmg=P*f.k;L.push(r+"라운드 · 특수 능력 「"+f.a+"」 발동! "+(f.h>1?f.h+"연타 · ":"")+fmt(dmg)+" 피해");}
+  else{dmg=P*0.3;L.push(r+"라운드 · 일격 "+fmt(dmg)+" 피해");}
+  hp-=dmg;L.push("   드래곤 체력 "+fmt(Math.max(0,hp)));}
+ var txt=L.join("\n");
+ if(hp<=0){
+  if(s.endless){s.rm=false;s.lives=Math.min(maxL(),s.lives+1);draw();ov("재도전 승리 · 경고 회복",txt+"\n\n드래곤을 다시 쓰러뜨려 경고가 하나 돌아왔습니다.",[{t:"돌아가기",c:1,f:hide}]);return;}
+  ach("FORGE_CLEAR");var tale=c.l>=MAXLV?"최종 형태에 이른 검이 하늘과 땅을 가르며 드래곤을 쓸어냈습니다.":(f?"「"+f.a+"」의 일격이 드래곤의 숨통을 끊었습니다.":"단련한 검이 드래곤의 비늘을 뚫었습니다.");
+  ov("진엔딩 · 드래곤 처치",txt+"\n\n"+tale+" "+YEAR+"일 동안의 계약이 완수되었습니다.",[{t:"무한 모드로 계속",c:1,f:function(){hide();s.endless=true;s.day++;startDay();}},{t:"처음부터 다시",f:reset}]);
+ }else{
+  if(s.endless){s.rm=false;s.lives--;draw();if(s.lives<=0){ov("목숨이 모두 사라졌습니다",txt+"\n\n재도전에서 패배해 마지막 경고를 잃었습니다. "+s.day+"일차에 끝났습니다.",[{t:"다시 도전",c:1,f:reset}]);return;}ov("재도전 패배 · 경고 -1",txt+"\n\n드래곤에게 밀려 경고가 하나 사라졌습니다.",[{t:"돌아가기",c:1,f:hide}]);return;}
+  ach("FORGE_FIRSTDEATH");ov("드래곤에게 패배했습니다",txt+"\n\n검의 힘이 부족했습니다. 드래곤을 쓰러뜨리려면 +"+DRAGON_LV+"강 이상의 검이 필요합니다.",[{t:"다시 도전",c:1,f:reset}]);}}
+function annexInstall(){s.an=1;for(var i=0;i<3;i++){s.stor.push(null);s.sx.push(null);}for(var fa=0;fa<6;fa++)s.flr.push({l:18,x:{m:1,f:0,fa:fa}});hide();draw();$("log").textContent="성채검을 문으로 세워 별관이 열렸습니다. 거치대 3칸이 늘었고, 전시실에서 +18강 검 6자루(계열별 1자루)가 바닥에 놓였습니다.";}
+function dummyOv(){var D=dragonHP(),cs=swordPick(),bs=cs.map(function(c){var f=form(c.l),P=value(c.l),ff=(f&&c.fa!=null)?{k:KA[c.fa]||f.k}:f,pc=Math.round(total(P,ff)/D*100);return {t:c.n+" · +"+c.l+"강"+(f?" "+f.n:"")+"\n예상 피해 "+pc+"%",f:dummyOv};});bs.push({t:"돌아가기",c:1,f:annexOv});ov("연습용 허수아비","검을 눌러도 아무 일이 없습니다. 드래곤전에서 낼 예상 피해(드래곤 체력 대비)만 보여 줍니다.",bs);}
+function annexOv(){
+ var bs=[];
+ if(s.an){bs.push({t:"허수아비 연습 (예상 피해)",c:1,f:dummyOv});bs.push({t:"닫기",f:hide});ov("별관","성채검 문 너머의 두 번째 방입니다. 거치대가 3칸 늘었고, 연습용 허수아비가 있습니다.",bs);return;}
+ if(!s.dead&&!s.end&&s.cx&&s.cx.fa===0&&Math.max(s.peak||0,s.lv)>=21)bs.push({t:"손에 든 성채검 +"+s.lv+"강 설치",f:function(){s.dead=true;annexInstall();used();}});
+ s.stor.forEach(function(z,i){if(z!==null&&s.sx[i]&&s.sx[i].fa===0&&z>=21)bs.push({t:"보관함 "+(i+1)+"번 성채검 +"+z+"강 설치",f:function(){s.stor[i]=null;s.sx[i]=null;annexInstall();}});});
+ s.flr.forEach(function(f,i){if(f.x&&f.x.fa===0&&f.l>=21)bs.push({t:"바닥 성채검 +"+f.l+"강 설치",f:function(){s.flr.splice(i,1);annexInstall();}});});
+ bs.push({t:"닫기",c:1,f:hide});
+ ov("별관 문 설치","+21강 이상 성채검 한 자루를 문으로 세우면 별관이 열립니다. 설치한 검은 사라지고, 전시실을 처음 꾸밀 때 +18강 검 6자루를 줍니다.",bs);}
+function dragonOv(back,pre){
+ var D=dragonHP(),cs=swordPick(),head=(pre?pre+"\n\n":"")+"드래곤 전투력 "+fmt(D)+". 싸울 검을 고르세요.";
+ if(!cs.length){
+  if(back){ov("싸울 검이 없습니다","손에 든 검도, 보관함의 검도 없습니다. 먼저 검을 준비하세요.",[{t:"돌아가기",c:1,f:hide}]);return;}
+  ov("싸울 검이 없습니다",(pre?pre+"\n\n":"")+"보관함에도 손에도 검이 없어 드래곤과 싸우지 못했습니다.",[{t:"다시 도전",c:1,f:reset}]);return;}
+ var bs=cs.map(function(c){var f=form(c.l),P=value(c.l),ff=(f&&c.fa!=null)?{k:KA[c.fa]||f.k}:f,pc=Math.round(total(P,ff)/D*100);
+  return {t:c.n+" · +"+c.l+"강"+(f?" "+f.n:"")+"\n전투력 "+fmt(P)+" · 예상 피해 "+pc+"%",c:pc>=100,f:function(){battle(c);}};});
+ if(back)bs.push({t:"돌아가기",f:hide});
+ ov("최종 보스 · 드래곤",head,bs);}
+$("dragbtn").onclick=function(){if(s.f||s.pre)return;
+ if(!s.endless&&s.total<need()){ov("공물이 아직 부족합니다","필요 "+won(need())+" · 현재 "+won(s.total)+". 공물을 채워야 드래곤에게 도전할 수 있습니다.",[{t:"닫기",c:1,f:hide}]);return;}
+ dragonOv(true);};
+function calOv(m){
+ var b=s.start,f=new Date(b.getFullYear(),b.getMonth()+m,1),y=f.getFullYear(),mo=f.getMonth(),n=new Date(y,mo+1,0).getDate(),k;
+ ov(y+"년 "+(mo+1)+"월","금색으로 칠한 날에 상인이 찾아옵니다. "+merText()+".",[
+  {t:"◀ 이전 달",d:m<=0,f:function(){calOv(m-1);}},
+  {t:"다음 달 ▶",d:m>=calMax(),f:function(){calOv(m+1);}},
+  {t:"닫기",c:1,f:hide}]);
+ var g=document.createElement("div");g.className="cal";
+ "일월화수목금토".split("").forEach(function(w){var e=document.createElement("span");e.className="wd";e.textContent=w;g.appendChild(e);});
+ for(k=0;k<f.getDay();k++)g.appendChild(document.createElement("span"));
+ for(var d=1;d<=n;d++){var pd=pdOf(y,mo,d),e=document.createElement("span"),c=[];
+  if(pd>=1&&pd<=YEAR&&isMer(pd))c.push("mer");if(pd===s.day)c.push("today");if(pd<s.day||pd>YEAR)c.push("past");
+  e.className=c.join(" ");e.textContent=d;g.appendChild(e);}
+ $("endX").appendChild(g);}
+$("calbtn").onclick=function(){if(s.f)return;var c=dayDate(s.day),b=s.start;calOv((c.getFullYear()-b.getFullYear())*12+c.getMonth()-b.getMonth());};
+$("shopbtn").onclick=function(){if(s.f||s.pre)return;shop();};
+$("dust").onclick=function(){if(s.dead||s.f||s.ready||s.dust<=0)return;s.dust--;$("log").textContent="별가루를 뿌렸습니다. 신들림 충전 +3.";addCharge(3);draw();};
+var IT={dust:{n:"별가루",d:"눌러서 사용: 신들림 충전 +3"},time:{n:"시간 부적",d:"칸에 넣어 두면 파괴될 때 자동으로 되돌립니다"},guard:{n:"방패 부적",d:"칸에 넣어 두면 다음 손상을 자동으로 막습니다"}};
+function eqd(k){return s.eq.indexOf(k)>=0;}
+function autoEq(){["dust","time","guard"].forEach(function(k){if(s[k]>0&&s.eq.indexOf(k)<0){var i=s.eq.indexOf(null);if(i>=0)s.eq[i]=k;}});}
+function pickItem(i){
+ var bs=["dust","time","guard"].filter(function(k){return s[k]>0&&s.eq.indexOf(k)<0;}).map(function(k){return {t:IT[k].n+" ×"+s[k]+"\n"+IT[k].d,f:function(){s.eq[i]=k;hide();draw();}};});
+ bs.push({t:"취소",c:1,f:hide});
+ ov((i+1)+"번 칸에 넣을 아이템",bs.length>1?"칸에 넣을 아이템을 고르세요.":"넣을 수 있는 아이템이 없습니다. 상인에게서 살 수 있습니다.",bs);}
+function slotItem(i){
+ if(s.f)return;var k=s.eq[i];
+ if(!k){pickItem(i);return;}
+ var bs=[];
+ if(k==="dust")bs.push({t:"사용 (신들림 충전 +3)",c:1,d:s.dead||s.f||s.ready,f:function(){hide();$("dust").onclick();}});
+ bs.push({t:"다른 아이템으로 교체",f:function(){pickItem(i);}});
+ bs.push({t:"칸에서 빼기",f:function(){s.eq[i]=null;hide();draw();}});
+ bs.push({t:"닫기",c:s.dead||k!=="dust",f:hide});
+ ov((i+1)+"번 칸: "+IT[k].n+" ×"+s[k],IT[k].d+".",bs);}
+function fx(res,pd,gd){
+ var e=0,pr=s.prev,fs=s.first;
+ if(res<=1){if(has("echo")&&Math.random()<.3)e++;if(fs&&has("brand"))e+=3;if(pr===3&&has("scales"))e+=2;if(has("wind")){e+=s.bl;s.bl=0;}if(res===0&&s.f&&has("glass"))e+=3;if(res===1){s.sn++;if(!s.f)s.sc++;if(has("axle")&&s.sn%2===0)e+=2;}}
+ if(res===0&&has("kseal")&&(s.sb||0)>0){e+=s.sb;s.sb=0;}
+ s.gst=res===0?s.gst+1:0;
+ if(res===2){if(has("kcup")&&!pd)s.kc=(s.kc||0)+1;if(has("eseed")&&!pd){s.eh=(s.eh||0)+1;if(s.eh%5===0&&(s.es||0)<2)s.es=(s.es||0)+1;}if(has("wind"))s.bl=Math.min(3,s.bl+1);if(has("slp")&&Math.random()<.7)e++;if(has("stone")){s.hc++;if(s.hc%2===0)e++;}if(!s.f&&has("hg"))addCharge(1);}else s.hc=0;
+ if(res===3&&!pd&&!gd){if(has("kseal"))s.sb=(s.sb||0)+1;s.cs++;s.gd++;if(has("spine")&&s.gd%3===0&&s.gp<1)s.gp=1;if(has("oath")&&Math.random()<.7)e++;if(!s.f&&has("watch"))addCharge(1);}
+ if(fs&&has("lock")&&!s.f)addCharge(2);
+ s.hp=res===2;s.prev=res;s.first=false;
+ if(pd)$("log").textContent+=" 유물이 파괴를 막았습니다.";
+ if(e){s.lv+=e;$("log").textContent+=" 유물 효과로 +"+e+"강이 더해졌습니다.";}
+}
+function pk(){var n=Math.min(MAXLV,s.lv);if(n>=10)ach("FORGE_FIRST10");if(n>=30&&s.cx&&s.cx.fa!=null)ach("FORGE20_"+FI[s.cx.fa]);if(n>s.peak){if(has("idol"))for(var m=Math.floor(s.peak/4)+1;m*4<=n;m++)s.cx.m*=1.15;s.peak=n;}}
+function fx2(res,pd,gd){
+ var dm=1,df=0,x=s.cx;
+ function ad(m,f){x.m*=m;x.f+=f;dm*=m;df+=f;}
+ if(res<=1){if(has("dknot")){s.cc++;if(s.cc%2===0)ad(1.15,0);}if(has("stamp"))ad(1,180);if(has("dheart"))ad(1.2,0);}else s.cc=0;
+ if(res===0)x.m*=2.5/2.25;
+ if(res===2&&has("cup"))ad(1.08,0);
+ if(res===3&&!gd&&!pd){if(has("apron"))ad(1,300);if(has("ccrown"))ad(1,0.25*(has("pouch")?470:320)*Math.pow(1.5,s.lv));}
+ if(s.f&&has("collar"))ad(1.05,0);
+ s.mr=(res===s.pr2)?s.mr+1:1;s.pr2=res;
+ if(has("wax")&&s.mr%2===0)ad(1,300);
+ if(has("mirror")&&s.mr%2===0&&s.lb)ad(s.lb[0],s.lb[1]);
+ if(dm!==1||df)s.lb=[dm,df];
+}
+function roll(){
+ var T=s.day<8?[75,25,0]:(s.day<16?[40,45,15]:[25,45,30]),out=[],i;
+ for(i=0;i<3;i++){var q=Math.random()*100,rr=q<T[0]?0:(q<T[0]+T[1]?1:2);
+  var ok=function(x){return x.f<=s.day&&!has(x.k)&&out.indexOf(x.k)<0&&(!x.u||achGet()[x.u])&&(x.k!=="pardon"||s.lives===1);};
+  var pool=RL.filter(function(x){return ok(x)&&x.r===rr;});if(!pool.length)pool=RL.filter(ok);
+  if(pool.length)out.push(pool[Math.floor(Math.random()*pool.length)].k);}
+ s.roff=out;out.forEach(function(k){cdxAdd("r",k);});}
+function relShop(spin){
+ var bs=s.roff.map(function(k){var x=rel(k),own=has(k);
+  return {t:x.n+" · 검 "+x.c+"자루\n"+x.d+(own?" (구매 완료)":(s.rel.length>=mx()&&x.k!=="knife"?" (가진 유물과 교체)":"")),d:own||payAvail()<x.c||s.f,f:function(){if(x.k!=="knife"&&s.rel.length>=mx())swapPick(x);else buyRel(x,null);}};});
+ var fr=has("vouch")&&s.rr<2,rc=fr?0:500*(s.rr+1);
+ bs.push({t:"룰렛 다시 돌리기 ("+(fr?"무료":won(rc))+")",d:s.wallet<rc||s.f,f:function(){s.wallet-=rc;s.rr++;roll();draw();relShop(true);}});
+ bs.push({t:"닫기",c:1,f:hide});
+ ov("유물 룰렛","오늘의 유물 3칸입니다. 값은 검 1자루당 1이고, 새 검·손에 든 검·보관함의 검 중에서 골라 치릅니다. 쓸 수 있는 검 "+payAvail()+"자루 · 유물 칸 "+s.rel.length+" / "+mx()+" · 지갑 "+won(s.wallet),bs);
+ var N=["일반","희귀","전설"],fin=s.roff.map(function(k){var x=rel(k);return {c:"reel r"+x.r,h:"<b>"+x.n+"</b><small>"+N[x.r]+" · 검 "+x.c+"자루</small>"};});
+ $("endX").innerHTML='<div class="reels">'+fin.map(function(f){return '<div class="'+f.c+'">'+f.h+'</div>';}).join("")+'</div>';
+ if(!spin)return;
+ var els=$("endX").querySelectorAll(".reel"),n=0,iv=setInterval(function(){
+  n++;if(!els[0]||!els[0].isConnected){clearInterval(iv);return;}
+  for(var i=0;i<els.length;i++){
+   if(n<10+i*5){var z=RL[Math.floor(Math.random()*RL.length)];els[i].className="reel spin r"+z.r;els[i].innerHTML="<b>"+z.n+"</b><small>…</small>";}
+   else{els[i].className=fin[i].c;els[i].innerHTML=fin[i].h;}}
+  if(n>=10+(els.length-1)*5)clearInterval(iv);},90);}
+function payAvail(){var h=(!s.dead&&!s.end)?1:0,u=Math.max(0,s.swords-h),st=s.stor.filter(function(z){return z!==null;}).length;return u+h+st+s.flr.length+(s.cr||0);}
+function buyRel(x,rm){payPick(x,rm,[]);}
+function payPick(x,rm,sel){
+ var left=x.c-sel.length,h=(!s.dead&&!s.end)?1:0,u=Math.max(0,s.swords-h),un=sel.filter(function(z){return z==="n";}).length,bs=[];
+ if(left<=0){finishBuy(x,rm,sel);return;}
+ if(u-un>0)bs.push({t:"새 검 (아직 강화하지 않은 검) ×"+(u-un),f:function(){payPick(x,rm,sel.concat("n"));}});
+ if(h&&sel.indexOf("h")<0)bs.push({t:"손에 든 검 +"+s.lv+"강 · "+won(value(s.lv,0,s.cx)),f:function(){payPick(x,rm,sel.concat("h"));}});
+ s.stor.forEach(function(z,i){if(z!==null&&sel.indexOf("s"+i)<0)bs.push({t:"보관함 "+(i+1)+"번 +"+z+"강 · "+won(value(z,0,s.sx[i])),f:function(){payPick(x,rm,sel.concat("s"+i));}});});
+ s.flr.forEach(function(f,i){if(sel.indexOf("f"+i)<0)bs.push({t:"바닥 +"+f.l+"강 · "+won(value(f.l,0,f.x)),f:function(){payPick(x,rm,sel.concat("f"+i));}});});
+ var uc=sel.filter(function(z){return z==="c";}).length;if((s.cr||0)-uc>0)bs.push({t:"저장된 크레딧 ×"+((s.cr||0)-uc),f:function(){payPick(x,rm,sel.concat("c"));}});
+ if(sel.length)bs.push({t:"방금 고른 것 취소",f:function(){payPick(x,rm,sel.slice(0,-1));}});
+ bs.push({t:"그만두기",c:1,f:function(){relShop();}});
+ ov(x.n+" 값 치르기","검 "+left+"자루를 더 고르세요. 검의 단계와 상관없이 1자루당 1로 칩니다. 고른 검은 사라집니다.",bs);}
+function finishBuy(x,rm,sel){
+ var held=false,fl=[];
+ sel.forEach(function(k){if(k==="c")s.cr=Math.max(0,(s.cr||0)-1);else if(k==="n")s.swords--;else if(k==="h"){s.swords--;held=true;}else if(k.charAt(0)==="f")fl.push(+k.slice(1));else{var i=+k.slice(1);s.stor[i]=null;s.sx[i]=null;}});fl.sort(function(a,b){return b-a;}).forEach(function(i){s.flr.splice(i,1);});
+ s.swords=Math.max(0,s.swords);
+ if(has("hook")&&s.hk!==s.day&&sel.some(function(k){return k!=="c";})){s.hk=s.day;s.cr=(s.cr||0)+1;}
+ if(x.k==="knife"){cdxAdd("r","knife");if(held){s.dead=true;if(s.swords>0)newBlade();else waitEnd();}draw();knifeOv();return;}
+ if(rm){s.rel.splice(s.rel.indexOf(rm),1);if(rm==="cocoon")s.cd=0;}
+ s.rel.push(x.k);cdxAdd("r",x.k);var fu=fuse();if(x.k==="cocoon")s.cd=s.day+2;
+ if(held){s.dead=true;if(s.swords>0)newBlade();else waitEnd();}
+ $("log").textContent=x.n+"을(를) 구했습니다."+(fu?" 새벽 칼집과 부서진 성검이 합쳐져 새벽에 되살아난 성검이 되었습니다.":"")+(rm?" "+rel(rm).n+"은(는) 버렸습니다.":"")+" 검 "+x.c+"자루를 치렀습니다.";
+ draw();relShop();}
+function swapPick(x){
+ ov("바꿀 유물 선택",x.n+"을(를) 얻으려면 가진 유물 하나를 버려야 합니다. 버린 유물은 돌려받을 수 없고, 검 "+x.c+"자루는 그대로 듭니다.",
+  s.rel.map(function(k){var r=rel(k);return {t:r.n+"\n"+r.d,f:function(){buyRel(x,k);}};}).concat([{t:"취소",c:1,f:function(){relShop();}}]));}
+function shelfAct(k,r){
+ var bs=[];
+ if(k==="altar"&&!s.dead&&!s.end&&!s.f){var fo=(s.day%2===1)?4:0;bs.push({t:"제단 사용: 다음 내리치기를 "+(fo===4?"파괴":"대성공")+"(으)로 고정",c:1,f:function(){s.rel.splice(s.rel.indexOf("altar"),1);s.af=fo;$("log").textContent="쌍면 제단이 사라지고, 다음 내리치기가 "+(fo===4?"파괴":"대성공")+"로 정해졌습니다.";hide();draw();}});}
+ bs.push({t:"버리기",f:function(){s.rel.splice(s.rel.indexOf(k),1);if(k==="cocoon")s.cd=0;$("log").textContent=r.n+"을(를) 버렸습니다.";draw();shelfOv();}});
+ bs.push({t:"취소",c:1,f:shelfOv});
+ ov("유물 버리기",r.n+"을(를) 버릴까요? 버린 유물은 돌려받을 수 없습니다. 칸이 비면 유물 룰렛에서 새 유물을 살 수 있습니다.",bs);}
+function shelfOv(){
+ var bs=s.rel.map(function(k){var r=rel(k);return {t:r.n+"\n"+r.d,f:function(){
+  shelfAct(k,r);}};});
+ bs.push({t:"닫기",c:1,f:hide});
+ ov("내 유물 ("+s.rel.length+" / "+mx()+")",s.rel.length?"유물을 누르면 버릴 수 있습니다. 칸이 가득 차도 유물 룰렛에서 가진 유물과 교체해서 살 수 있습니다.":"가진 유물이 없습니다.",bs);}
+function pickStart(){
+ var ids=["nail","whet","comb","knot","gold","stone","chal","thorn"].sort(function(){return Math.random()-.5;}).slice(0,3);ids.forEach(function(k){cdxAdd("r",k);});
+ ov("첫 유물 선택","무료로 유물 1개를 고릅니다. 고르지 않은 둘은 사라집니다. 이후 2일차부터 유물 상점이 열립니다.",ids.map(function(k){var x=rel(k);return {t:x.n+"\n"+x.d,c:1,f:function(){s.rel.push(k);hide();$("log").textContent=x.n+"을(를) 얻었습니다. 검을 내리쳐 강화하세요.";draw();}};}));}
+$("relbtn").onclick=function(){if(s.f||s.pre||s.day<2)return;var sp=s.spd!==s.day;s.spd=s.day;relShop(sp);};
+function pickFloor(i){
+ var f=s.flr[i];if(!f||s.f)return;
+ if(s.end){s.flr.splice(i,1);s.swords=1;s.end=false;s.dead=false;$("blade").className="blade";s.lv=f.l;s.cx=f.x;s.n=0;s.ready=false;mark(-1);$("log").textContent="바닥의 +"+f.l+"강 검을 집었습니다. 이 검으로 다시 강화합니다.";}
+ else if(!s.dead){s.flr[i]={l:s.lv,x:s.cx};s.lv=f.l;s.cx=f.x;s.n=0;s.ready=false;mark(-1);$("log").textContent="바닥의 +"+f.l+"강 검을 집었습니다. 들고 있던 검은 바닥에 놓았습니다.";}
+ else return;
+ hide();draw();}
+function floorOv(i){
+ var f=s.flr[i];if(!f||s.f)return;var v=value(f.l,0,f.x),e=s.stor.indexOf(null);
+ ov("바닥의 검 +"+f.l+"강","가치 "+won(v)+". 바닥의 검은 다음 날에도 그대로 남습니다.",[
+  {t:"바치기 ("+won(v)+")",c:1,f:function(){fishTrib(f.x,f.l);s.flr.splice(i,1);s.total+=v;$("log").textContent="바닥의 +"+f.l+"강 검을 "+won(v)+"에 바쳤습니다.";hide();draw();}},
+  {t:s.end?"집어서 강화 (이 검으로 다시 시작)":"집어서 강화 (들고 있는 검과 교체)",d:s.dead&&!s.end,f:function(){pickFloor(i);}},
+  {t:"보관함으로 옮기기",d:e<0,f:function(){s.stor[e]=f.l;s.sx[e]=f.x;s.flr.splice(i,1);hide();draw();}},
+  {t:"닫기",f:hide}]);}
+function skipDay(){
+ if(last()&&s.total<need()){settle();return;}
+ var held=(!s.dead&&!s.end),blank=held&&s.lv===0&&s.first;
+ if(held&&!blank){s.flr.push({l:s.lv,x:s.cx});s.swords=Math.max(0,s.swords-1);}
+ s.carry=s.swords;s.swords=0;s.dead=true;s.end=true;
+ endDay();}
+$("dropbtn").onclick=function(){if(s.dead||s.f)return;s.flr.push({l:s.lv,x:s.cx});$("log").textContent="+"+s.lv+"강 검을 바닥에 놓았습니다.";s.dead=true;used();};
+$("nextbtn").onclick=function(){
+ if(s.f||s.pre)return;
+ var held=(!s.dead&&!s.end),blank=held&&s.lv===0&&s.first,carry=s.swords-((held&&!blank)?1:0);
+ ov("다음 날로 넘어갈까요?","오늘 공물 "+won(s.total)+" / 요구 "+won(need())+(s.total>=need()?".":". 부족하면 목숨이 하나 사라집니다.")+"\n쓰지 않은 검 "+carry+"자루는 내일도 들고 갑니다."+((held&&!blank)?" 손에 든 +"+s.lv+"강 검은 바닥에 내려놓습니다.":"")+" 보관함과 바닥의 검도 그대로 남습니다.",[{t:"다음 날로",c:1,f:function(){hide();skipDay();}},{t:"취소",f:hide}]);};
+Array.prototype.forEach.call($("items").children,function(e,i){e.onclick=function(){slotItem(i);};});
+$("restartbtn").onclick=function(){if(s.f)return;ov("처음부터 다시 시작할까요?","지금까지의 진행(일차, 목숨, 지갑, 보관함, 유물)이 모두 사라지고 1일차부터 새로 시작합니다.",[{t:"다시 시작",c:1,f:function(){hide();reset();}},{t:"취소",f:hide}]);};
+$("shelfbtn").onclick=function(){if(s.f)return;shelfOv();};
+$("annexbtn").onclick=function(){if(s.f||s.pre)return;annexOv();};
+$("tixbtn").onclick=function(){if(s.f)return;tixOv();};
+var SOUL_LV=9;
+function orbc(){return s.oc==null?7:s.oc;}
+function orbR(o){var p=s.pred;s.pred=null;return (p&&p.sig===JSON.stringify(o))?p.r:Math.random()*100;}
+$("orbbtn").onclick=function(){
+ if(!has("orb")||s.dead||s.f||s.pre||s.lv>=MAXLV)return;
+ if(orbc()<=0){$("log").textContent="수정구의 충전이 없습니다. 하루에 1씩 회복됩니다.";return;}
+ var o=odds(s.lv),sig=JSON.stringify(o);
+ if(s.pred&&s.pred.sig===sig){$("log").textContent="이미 본 예언입니다. 다음 내리치기는 "+["대성공","성공","유지","손상","파괴"][s.pred.res]+"입니다.";return;}
+ var r=Math.random()*100,acc=0,res=4;for(var i=0;i<5;i++){acc+=o[i];if(r<acc){res=i;break;}}
+ s.pred={r:r,sig:sig,res:res};s.oc=orbc()-1;
+ $("log").textContent="수정구가 비춘 다음 결과: "+["대성공","성공","유지","손상","파괴"][res]+" (파괴는 보호 유물이 막을 수 있습니다). 남은 충전 "+orbc()+".";draw();};
+function knifeOv(){
+ var N=["파괴","손상","유지","성공","대성공"];
+ ov("운명 조각칼","없앨 결과를 고르세요. 그 결과의 기본 표 1장이 이번 플레이 동안 사라집니다. 이 유물은 칸을 쓰지 않고 바로 사라집니다.",
+  N.map(function(n,i){return {t:n+" 표 −1",f:function(){if(i===0)s.kb=(s.kb||0)+1;else s.tk[i-1]--;$("log").textContent="운명 조각칼로 "+n+" 표 1장을 영구히 없앴습니다.";hide();draw();relShop();}};}));}
+function soulInstall(){s.bell=1;hide();$("log").textContent="영혼의 종을 화로 오른쪽에 걸었습니다. 상인이 오는 날 하루 한 번 물품을 무료로 갱신할 수 있습니다.";draw();}
+function soulOv(){
+ var bs=[];
+ if(s.bell){bs.push({t:"닫기",c:1,f:hide});ov("영혼의 종","화로 오른쪽에 걸린 종입니다. 상인이 오는 날, 상점 화면에서 하루 한 번 무료로 물품을 갱신할 수 있습니다.",bs);return;}
+ if(!s.dead&&!s.end&&s.cx&&s.cx.fa===8&&s.lv>=SOUL_LV)bs.push({t:"손에 든 장례검 +"+s.lv+"강 설치",f:function(){s.dead=true;soulInstall();used();}});
+ s.stor.forEach(function(z,i){if(z!==null&&s.sx[i]&&s.sx[i].fa===8&&z>=SOUL_LV)bs.push({t:"보관함 "+(i+1)+"번 장례검 +"+z+"강 설치",f:function(){s.stor[i]=null;s.sx[i]=null;soulInstall();}});});
+ s.flr.forEach(function(f,i){if(f.x&&f.x.fa===8&&f.l>=SOUL_LV)bs.push({t:"바닥 장례검 +"+f.l+"강 설치",f:function(){s.flr.splice(i,1);soulInstall();}});});
+ bs.push({t:"닫기",c:1,f:hide});
+ ov("영혼의 종 설치","+"+SOUL_LV+"강 이상 장례검 한 자루를 종으로 걸 수 있습니다. 설치한 검은 사라집니다.",bs);}
+$("soulbtn").onclick=function(){if(s.f||s.pre)return;soulOv();};
+reset();
+})();
+</script>
+</body>
+</html>
