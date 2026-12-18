@@ -102,10 +102,24 @@ button.go{background:var(--gold)}
 .cal .today{border-color:var(--hot)}
 .cal .mer.today{border-color:#fff}
 .row2 button{font-size:15px}
+
+/* 데스크톱/태블릿: 9:19.5 스마트폰 비율 프레임 (실제 폰은 전체 화면 그대로) */
+.phone{width:100%}
+@media (min-aspect-ratio:3/5){
+html,body{height:100%;overflow:hidden}
+body{align-items:center;padding:0;background:#0e0d12}
+.phone{position:relative;flex:none;width:min(100vw,calc(100vh*9/19.5));height:min(100vh,calc(100vw*19.5/9));overflow:hidden;background:var(--bg);border-radius:28px;box-shadow:0 0 0 2px #3a3746,0 10px 40px rgba(0,0,0,.6)}
+@supports (height:100dvh){.phone{width:min(100vw,calc(100dvh*9/19.5));height:min(100dvh,calc(100vw*19.5/9))}}
+.phone main{max-width:none;height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.phone .end{position:absolute;border-radius:inherit}
+.phone .end>div{max-height:100%}
+}
+@media (min-aspect-ratio:3/5) and (max-height:700px){.phone{border-radius:0;box-shadow:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
 </head>
 <body>
+<div class="phone">
 <main>
 <div class="contract"><span><b id="date"></b> <span id="dn"></span></span><span class="hearts" id="hearts"></span></div>
 <div class="sub"><span id="nextm"></span></div>
@@ -136,6 +150,7 @@ button.go{background:var(--gold)}
 <div id="owned" class="owned"></div>
 </main>
 <div class="end" id="end"><div><h2 id="endT"></h2><p id="endP"></p><div id="endX"></div><div id="endB"></div></div></div>
+</div>
 <script>
 (function(){
 (function(){try{var c=document.createElement("canvas");c.width=c.height=180;var x=c.getContext("2d");x.fillStyle="#1b1a22";x.fillRect(0,0,180,180);x.fillStyle="#3a3746";x.fillRect(30,120,120,22);x.fillStyle="#ff8a3d";x.fillRect(40,92,100,16);x.fillStyle="#5a3a22";x.fillRect(24,88,20,24);var l=document.createElement("link");l.rel="apple-touch-icon";l.href=c.toDataURL("image/png");document.head.appendChild(l);}catch(e){}})();
