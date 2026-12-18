@@ -115,6 +115,63 @@ body{align-items:center;padding:0;background:#0e0d12}
 .phone .end>div{max-height:100%}
 }
 @media (min-aspect-ratio:3/5) and (max-height:700px){.phone{border-radius:0;box-shadow:none}}
+
+/* 한 화면에 다 들어오도록 UI 축소 */
+main{padding:8px 10px 8px;gap:5px}
+.contract{padding:5px 10px;font-size:13px;border-radius:8px}
+.contract b{font-size:16px}
+#dn{font-size:11px}
+.hearts{font-size:15px;letter-spacing:1px}
+.bar{height:6px}
+.sub{font-size:12px}
+.stage{height:92px}
+.anvil{width:170px;height:30px;border-radius:5px 5px 10px 10px}
+.anvil:before{top:-11px;left:-18px;width:206px;height:14px}
+.blade{bottom:30px;width:140px;height:16px}
+.blade:before{left:-26px;top:-3px;width:28px;height:22px}
+.stats{gap:6px}
+.stats div{padding:4px}
+.stats small{font-size:11px}
+.stats b{font-size:17px}
+.odds{gap:4px}
+.odds div{padding:4px 1px;font-size:11px}
+.odds b{font-size:13px;margin-top:0}
+button{font-size:14px;padding:8px 6px;border-radius:8px}
+.btns,.row2,.store{gap:5px}
+.ghost{font-size:13px;padding:6px 4px}
+.row2 button{font-size:13px}
+.store button{font-size:12px;padding:5px 2px}
+#log{min-height:30px;font-size:12px;line-height:1.35}
+.meter{font-size:13px}
+.items{margin:3px 0 2px;gap:5px}
+.items button{min-height:40px;padding:4px 2px;font-size:11px;line-height:1.25}
+.owned{font-size:11px;line-height:1.35;margin-bottom:2px}
+.pips{margin:2px 0 6px}
+.pips i{height:10px}
+.reel{min-height:50px;font-size:12px}
+.end{padding:12px}
+.end>div{padding:16px 14px}
+.end h2{font-size:20px}
+.end p{font-size:14px;line-height:1.5}
+#endB button{padding:10px 6px;font-size:14px}
+.cal{font-size:12px;gap:3px}
+.cal span{padding:5px 0}
+@media (max-aspect-ratio:3/5){
+.phone{height:100vh;overflow:hidden}
+@supports (height:100dvh){.phone{height:100dvh}}
+.phone main{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+}
+
+/* 내리치기 크게, 보조 버튼은 작게 한 줄로 모음 */
+.btns{grid-template-columns:2fr 1fr 1fr;margin-top:4px}
+#offer,#keep{font-size:14px}
+.mini{display:flex;flex-wrap:wrap;gap:4px}
+.mini .row2{display:contents}
+.mini button.ghost{flex:1 1 0;min-width:64px;font-size:11px;padding:4px 2px;border-width:1px;border-radius:6px;white-space:nowrap}
+#dropbtn,#nextbtn{font-size:12px;padding:6px 4px}
+
+/* 대장간 그림과 강화 단계 사이 여유 */
+.stage{margin:2px 0 16px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
 </head>
@@ -143,10 +200,12 @@ body{align-items:center;padding:0;background:#0e0d12}
 <div class="btns"><button id="strike">내리치기</button><button id="offer" class="alt">바치기</button><button id="keep" class="alt">보관</button></div>
 <div class="row2"><button id="dropbtn" class="ghost">바닥에 놓기</button><button id="nextbtn" class="ghost">다음 날로</button></div>
 <button id="dragbtn" class="ghost" style="display:none">드래곤 도전</button>
+<div class="mini">
 <div class="row2"><button id="dust" class="ghost" style="display:none">별가루 사용</button><button id="shopbtn" class="ghost">상인 보기</button><button id="calbtn" class="ghost">달력</button></div>
 <div class="row2"><button id="relbtn" class="ghost">유물 룰렛</button><button id="shelfbtn" class="ghost">내 유물</button><button id="restartbtn" class="ghost">다시 시작</button></div>
 <div class="row2"><button id="heatbtn" class="ghost">검 달구기</button><button id="clkbtn" class="ghost" style="display:none">후회의 태엽</button><button id="achbtn" class="ghost">업적</button></div>
 <div class="row2"><button id="tixbtn" class="ghost">보유 표 보기</button><button id="annexbtn" class="ghost" style="display:none">별관</button><button id="soulbtn" class="ghost" style="display:none">영혼의 종</button><button id="orbbtn" class="ghost" style="display:none">수정구</button></div>
+</div>
 <div id="owned" class="owned"></div>
 </main>
 <div class="end" id="end"><div><h2 id="endT"></h2><p id="endP"></p><div id="endX"></div><div id="endB"></div></div></div>
@@ -705,6 +764,28 @@ function soulOv(){
  ov("영혼의 종 설치","+"+SOUL_LV+"강 이상 장례검 한 자루를 종으로 걸 수 있습니다. 설치한 검은 사라집니다.",bs);}
 $("soulbtn").onclick=function(){if(s.f||s.pre)return;soulOv();};
 reset();
+})();
+</script>
+<script>
+(function(){
+var m=document.querySelector("main"),busy=false,raf=0;
+if(!("zoom" in document.documentElement.style))return;
+function fit(){
+if(busy)return;busy=true;obs.disconnect();
+var z=1;m.style.zoom=1;
+if(m.scrollHeight>m.clientHeight+1){
+z=Math.max(.5,Math.min(1,m.clientHeight/m.scrollHeight));m.style.zoom=z;
+for(var i=0;i<25&&m.scrollHeight>m.clientHeight+1&&z>.5;i++){z=Math.max(.5,z-.02);m.style.zoom=z;}
+}
+busy=false;watch();
+}
+function sched(){cancelAnimationFrame(raf);raf=requestAnimationFrame(fit);}
+var obs=new MutationObserver(function(r){for(var i=0;i<r.length;i++){if(r[i].target!==m){sched();return;}}});
+function watch(){obs.observe(m,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["style","class","disabled"]});}
+window.addEventListener("resize",sched);
+window.addEventListener("load",sched);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sched);
+watch();sched();
 })();
 </script>
 </body>
